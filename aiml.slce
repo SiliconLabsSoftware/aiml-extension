@@ -1,12 +1,12 @@
 id: aiml
-version: 2.2.2
+version: 2.2.3
 description: >
   AI/ML SDK for Simplicity SDK
 label: Silicon Labs AI/ML
 supplier: Silicon Laboratories Inc.
 component_path:
-  - path: component
+- path: component
 documentation:
-  - docset: machine-learning
-    version: 2.2.2
+- docset: machine-learning
+  version: 2.2.3
 vendor: silabs
