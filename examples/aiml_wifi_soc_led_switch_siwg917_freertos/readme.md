@@ -53,4 +53,4 @@ UDP text commands.
 ## References
 
 - [WiseConnect Wi-Fi Documentation](https://docs.silabs.com/wiseconnect/latest/)
-- [Machine Learning (AI/ML) Documentation](https://docs.silabs.com/machine-learning/latest/aiml-developing-with)
+- [EdgeML SDK documentation](https://docs.silabs.com/machine-learning/latest/aiml-developing-with)

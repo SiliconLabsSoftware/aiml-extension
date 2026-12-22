@@ -35,8 +35,10 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <stdbool.h>
-#if defined(SL_CATALOG_TENSORFLOW_LITE_MICRO_PRESENT)
-#include "micro_common.h"
+#if defined(SL_CATALOG_TENSORFLOW_LITE_MICRO_PRESENT) \
+  || defined(SL_CATALOG_SL_RUNTIME_TFLM_PRESENT) \
+  || defined(DOXYGEN)
+#include "tensorflow/lite/c/common.h"
 #endif
 
 #include "sl_fe_audio.h"
@@ -173,6 +175,25 @@ sl_status_t sl_ml_audio_feature_generation_get_features_scaled(float *buffer, si
  * @retval SL_STATUS_INVALID_PARAMETER @p num_elements does not match the active feature buffer size.
  ******************************************************************************/
 sl_status_t sl_ml_audio_feature_generation_get_features_mean_std_normalized(float *buffer, size_t num_elements);
+
+
+/* Shared API, documented in sl_fe_audio.h. Supports kTfLiteInt8, kTfLiteUInt16, and
+ * kTfLiteFloat32 tensors. */
+#if defined(SL_CATALOG_TENSORFLOW_LITE_MICRO_PRESENT) \
+  || defined(SL_CATALOG_SL_RUNTIME_TFLM_PRESENT) \
+  || defined(DOXYGEN)
+sl_status_t sl_ml_audio_feature_generation_fill_tensor(TfLiteTensor* input_tensor);
+#endif
+
+/* Shared API, documented in sl_fe_audio.h. */
+int sl_ml_audio_feature_generation_get_new_feature_slice_count();
+
+/* Shared API, documented in sl_fe_audio.h. */
+int sl_ml_audio_feature_generation_get_feature_buffer_size();
+
+/* Shared API, documented in sl_fe_audio.h. */
+void sl_ml_audio_feature_generation_reset();
+
 
 /***************************************************************************//**
  * @brief

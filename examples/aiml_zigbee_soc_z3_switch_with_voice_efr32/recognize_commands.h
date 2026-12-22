@@ -20,8 +20,8 @@
 
 #include <cstdint>
 
-#include "micro_common.h"
-#include "micro_log.h"
+#include "tensorflow/lite/c/common.h"
+#include "tensorflow/lite/micro/micro_log.h"
 #include "config/keyword_detection_config.h"
 #include "keyword_detection.h"
 

@@ -2,13 +2,13 @@ id: imu_driver_si91x
 package: aiml
 label: IMU Driver for si91x ML applications
 description: >
-  Provides an IMU (Inertial Measurement Unit) driver for the si91x platform, enabling 
+  Provides an IMU (Inertial Measurement Unit) driver for the si91x platform, enabling
   accelerometer and gyroscope data acquisition for machine learning applications.
 category: Hardware
 quality: production
 documentation:
   docset: machine-learning
-  document: aiml-reference-guide
+  document: aiml-reference-guide/imu
 metadata:
   sbom:
     license: MSLA

@@ -1,8 +1,6 @@
 /***************************************************************************//**
- * @file
- *   sl_ml_profiler_init.cc
- * @brief
- *   Model profiler initialization and session bootstrap helpers.
+ * @file sl_ml_profiler_init.cc
+ * @brief Model profiler initialization (`ml_profiler` component).
  *******************************************************************************
  * # License
  * <b>Copyright 2025 Silicon Laboratories Inc. www.silabs.com</b>
@@ -25,29 +23,29 @@
 #include "sl_ml_profiler_init.h"
 #include "sl_ml_profiler_config.h"
 #if (SL_ML_ENABLE_PROFILER_DEBUG_MSG != 1)
-#if defined(SL_BOARD_EFX)
+#include "em_device.h"
 #include "sl_iostream.h"
+#if defined(_SILICON_LABS_32B_SERIES_3) || defined(_SILICON_LABS_32B_SERIES_2)
 #include "sl_iostream_handles.h"
+#elif defined(SL_BOARD_SI91X)
+#include "sl_iostream_init_si91x_uart.h"
+#endif
 extern sl_iostream_t *sl_iostream_vcom_handle;
-#endif // SL_BOARD_EFX
-#endif //SL_ML_ENABLE_PROFILER_DEBUG_MSG
-
+#endif // SL_ML_ENABLE_PROFILER_DEBUG_MSG
 /***************************************************************************//**
  * @brief
  *   Initializes variables for the model profiler and emits initial debug stream
- *   packets (when enabled).
+ *   packets when `SL_ML_ENABLE_PROFILER_DEBUG_MSG` is enabled; otherwise sets
+ *   VCOM as the default iostream.
  ******************************************************************************/
 static void init(void)
 {
   sl_sleeptimer_init();
 
 #if (SL_ML_ENABLE_PROFILER_DEBUG_MSG == 1)
-  sl_ml_profiler_debug_init();
+  sli_ml_profiler_debug_init();
 #else // SL_ML_ENABLE_PROFILER_DEBUG_MSG
-#if defined(SL_BOARD_EFX)
-  //extern sl_iostream_t *sl_iostream_uart_handle;
   sl_iostream_set_default(sl_iostream_vcom_handle);
-#endif //SL_BOARD_EFX
 #endif // SL_ML_ENABLE_PROFILER_DEBUG_MSG
 }
 

@@ -1,6 +1,6 @@
 /***************************************************************************//**
  * @file sl_ml_start_session_packet.h
- * @brief Define message signal to SDM to start a capture session and allocate any resources required.
+ * @brief Start-session packet encoder for the profiler debug channel.
  *******************************************************************************
  * # License
  * <b>Copyright 2025 Silicon Laboratories Inc. www.silabs.com</b>
@@ -49,10 +49,28 @@ typedef struct {
 
 #pragma pack(pop)
 
-/* --- Optional little-endian helpers for 16-bit TLV values --- */
+/***************************************************************************//**
+ * @brief
+ *    Read little-endian `uint16_t` from two bytes at @p p.
+ *
+ * @param[in] p
+ *    Pointer to at least two bytes; must not be NULL.
+ *
+ * @return
+ *    Decoded 16-bit value.
+ ******************************************************************************/
 static inline uint16_t ss_le16_read(const uint8_t *p) {
     return (uint16_t)p[0] | ((uint16_t)p[1] << 8);
 }
+/***************************************************************************//**
+ * @brief
+ *    Write @p v to @p p as little-endian `uint16_t`.
+ *
+ * @param[out] p
+ *    Destination buffer of at least two bytes; must not be NULL.
+ * @param[in] v
+ *    Value to encode.
+ ******************************************************************************/
 static inline void ss_le16_write(uint8_t *p, uint16_t v) {
     p[0] = (uint8_t)(v & 0xFF);
     p[1] = (uint8_t)(v >> 8);
@@ -61,10 +79,25 @@ static inline void ss_le16_write(uint8_t *p, uint16_t v) {
 #ifdef __cplusplus
 extern "C" {
 #endif
-size_t build_start_session_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_start_session_info_t *start_session_info);
+/***************************************************************************//**
+ * @brief
+ *    Pack start-session TLVs into @p buf.
+ *
+ * @param[out] buf
+ *    Output buffer for the serialized packet; must not be NULL.
+ * @param[in] buf_len
+ *    Capacity of @p buf in bytes.
+ * @param[in] start_session_info
+ *    Session metadata; must not be NULL.
+ *
+ * @return
+ *    Total bytes written to @p buf, or 0 on encoding failure.
+ ******************************************************************************/
+size_t sli_ml_profiler_pkt_session_start(uint8_t *buf, size_t buf_len, sl_ml_profiler_start_session_info_t *start_session_info);
 #ifdef __cplusplus
 } // extern "C"
 #endif
+
 
 #endif //(SL_ML_ENABLE_PROFILER_DEBUG_MSG)
 #endif /* START_SESSION_PACKET_H */

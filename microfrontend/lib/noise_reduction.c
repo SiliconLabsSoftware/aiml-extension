@@ -49,5 +49,7 @@ void NoiseReductionApply(struct NoiseReductionState* state, uint32_t* signal) {
 }
 
 void NoiseReductionReset(struct NoiseReductionState* state) {
-  memset(state->estimate, 0, sizeof(*state->estimate) * state->num_channels);
+  if (state->estimate != NULL) {
+    memset(state->estimate, 0, sizeof(*state->estimate) * state->num_channels);
+  }
 }

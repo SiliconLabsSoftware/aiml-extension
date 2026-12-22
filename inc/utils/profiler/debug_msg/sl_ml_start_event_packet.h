@@ -1,6 +1,6 @@
 /***************************************************************************//**
- * @file sl_ml_start_event_packets.h
- * @brief Header to create start event packet.
+ * @file sl_ml_start_event_packet.h
+ * @brief Start-operator event packet encoder for the profiler debug channel.
  *******************************************************************************
  * # License
  * <b>Copyright 2025 Silicon Laboratories Inc. www.silabs.com</b>
@@ -51,7 +51,25 @@ typedef struct {
 #ifdef __cplusplus
 extern "C" {
 #endif
-size_t build_start_event_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_event_info_t *start_event_info, uint8_t trusted_packet_seq_id, uint8_t *track_uuid);
+/***************************************************************************//**
+ * @brief
+ *    Pack operator start-event TLVs and track UUID into @p buf.
+ *
+ * @param[out] buf
+ *    Output buffer for the serialized packet; must not be NULL.
+ * @param[in] buf_len
+ *    Capacity of @p buf in bytes.
+ * @param[in] start_event_info
+ *    Operator metadata and shapes; must not be NULL.
+ * @param[in] trusted_packet_seq_id
+ *    Sequence id for packet integrity.
+ * @param[in] track_uuid
+ *    Eight-byte track UUID (LSB first); must not be NULL.
+ *
+ * @return
+ *    Total bytes written to @p buf, or 0 on encoding failure.
+ ******************************************************************************/
+size_t sli_ml_profiler_pkt_event_start(uint8_t *buf, size_t buf_len, sl_ml_profiler_event_info_t *start_event_info, uint8_t trusted_packet_seq_id, uint8_t *track_uuid);
 #ifdef __cplusplus
 } // extern "C"
 #endif
@@ -59,6 +77,7 @@ size_t build_start_event_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_eve
 #ifdef __cplusplus
 static_assert(sizeof(sl_ml_start_event_packet_t) == MIN_BUFFER_LENGTH_START_EVENT_PKT, "Unexpected packing for sl_ml_start_event_packet_t");
 #endif
+
 
 #endif //(SL_ML_ENABLE_PROFILER_DEBUG_MSG)
 #endif /* SL_ML_START_EVENT_PACKET_H */

@@ -21,7 +21,7 @@
 #include "sl_simple_led_instances.h"
 #include "voice_control_light.h"
 #include "recognize_commands.h"
-#include "config/voice_control_light_config.h"
+#include "sl_ml_keyword_spotting_on_off_v2_config.h"
 #include "sl_ml_model_keyword_spotting_on_off_v2.h"
 #include "sl_fe_audio.h"
 #include "sl_fe_audio_instances.h"
@@ -113,12 +113,12 @@ static sl_status_t process_output(){
         // command = "on"
         sl_led_turn_on(&sl_led_led0);
         printf("Heard %s (%" PRIu8 ") @%" PRIu32 "ms\r\n", kCategoryLabels[found_command_index],
-                         score, current_time_stamp);
+                         score, current_time_stamp);  
     } else if (found_command_index == 1){
         // command = "off"
         sl_led_turn_off(&sl_led_led0);
         printf("Heard %s (%" PRIu8 ") @%" PRIu32 "ms\r\n", kCategoryLabels[found_command_index],
-                         score, current_time_stamp);
+                         score, current_time_stamp);  
     }
   }
 
@@ -173,20 +173,19 @@ void voice_control_light_task(void *arg)
       ;
   }
 
-  if (!voice_control_light_config_load_model_settings(sl_ml_keyword_spotting_on_off_v2_model_handle.flatbuffer)) {
-    printf("Failed to load app parameters from .tflite model\n");
+  printf("  threshold=%d\r\n", sl_post_wake_audio_config.detection_threshold[0]);
+  printf("  suppression time=%d ms\r\n", sl_post_wake_audio_config.suppression_ms);
+  printf("Listening for keywords...\r\n");
+
+  if (sl_ml_audio_feature_generation_init(&sl_fe_mic_primary_audio_config) != SL_STATUS_OK) {
+    printf("Failed to init audio feature generator\n");
     while (1)
       ;
   }
 
-  printf("  threshold=%d\r\n", DETECTION_THRESHOLD);
-  printf("  suppression time=%d ms\r\n", SUPPRESSION_TIME_MS);
-  printf("Listening for keywords...\r\n");
-
-  sl_ml_audio_feature_generation_init(&sl_fe_audio_keyword_spotting_on_off_v2_cfg);
-
-  static RecognizeCommands static_recognizer(DETECTION_THRESHOLD,
-                                             SUPPRESSION_TIME_MS);
+  static RecognizeCommands static_recognizer(
+      static_cast<uint8_t>(sl_post_wake_audio_config.detection_threshold[0]),
+      static_cast<int32_t>(sl_post_wake_audio_config.suppression_ms));
   command_recognizer = &static_recognizer;
 
   // Add EM1 requirement to allow microphone sampling
@@ -194,7 +193,7 @@ void voice_control_light_task(void *arg)
 
   while (1) {
     // Wait INFERENCE_INTERVAL_MS ms
-    OSTimeDlyHMSM(0, 0, 0, INFERENCE_INTERVAL_MS, OS_OPT_TIME_PERIODIC, &err);
+    OSTimeDlyHMSM(0, 0, 0, sl_ml_keyword_spotting_on_off_v2_model_params.latency_ms, OS_OPT_TIME_PERIODIC, &err);
     EFM_ASSERT((RTOS_ERR_CODE_GET(err) == RTOS_ERR_NONE));
 
     // Perform a word detection

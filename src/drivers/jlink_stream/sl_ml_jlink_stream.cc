@@ -27,7 +27,7 @@
 
 #define COMMAND_BUFFER_LENGTH 96
 
-// Sourced from cpp_utils 
+// Sourced from cpp_utils
 //#include "cpputils/helpers.hpp"
 #ifndef MIN
 #define MIN(x,y)  ((x) < (y) ? (x) : (y))
@@ -35,7 +35,7 @@
 
 #define ALIGN_n(x, n) ((((uint32_t)x) + ((n)-1)) & ~((n)-1))
 #define ALIGN_4(x) ALIGN_n(x, 4)
-// Sourced from cpp_utils 
+// Sourced from cpp_utils
 
 
 namespace slx_ml_jlink_stream
@@ -339,7 +339,7 @@ sl_status_t slx_ml_write_all(const char *name, const void *data, uint32_t length
             return SL_STATUS_FAIL;
         }
 
-    
+
         slx_ml_jlink_stream_set_interrupt_enabled(false);
 
         StreamBufferHeader *header = stream->header;
@@ -356,7 +356,7 @@ sl_status_t slx_ml_write_all(const char *name, const void *data, uint32_t length
 
             memcpy((void*)header->tail, data_ptr, chunk_length_to_end);
             data_ptr += chunk_length_to_end;
-            
+
             header->tail += chunk_length_to_end;
             if(header->tail >= header->end)
             {
@@ -370,7 +370,7 @@ sl_status_t slx_ml_write_all(const char *name, const void *data, uint32_t length
                 header->tail += chunk_remaining_length;
             }
 
-    
+
             header->length += write_chunk_length;
             context.buffer_status_mask |= (1 << stream->id);
         }
@@ -406,7 +406,7 @@ sl_status_t slx_ml_read(const char *name, void *data, uint32_t length, uint32_t 
         return SL_STATUS_FAIL;
     }
 
-    
+
     StreamBufferHeader *header = stream->header;
 
     slx_ml_jlink_stream_set_interrupt_enabled(false);
@@ -466,7 +466,7 @@ static StreamCommandResult sli_find_stream_for_command_id(uint8_t id, StreamBuff
 
  /***************************************************************************//**
  * This is called in the platform's interrupt handler.
- * It is triggered by the associated Python script 
+ * It is triggered by the associated Python script
  ******************************************************************************/
 void slx_ml_process_command(void)
 {

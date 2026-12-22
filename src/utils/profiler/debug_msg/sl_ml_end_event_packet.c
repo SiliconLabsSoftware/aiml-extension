@@ -18,8 +18,10 @@
 #if (SL_ML_ENABLE_PROFILER_DEBUG_MSG)
 #include "string.h"
 
-/* Returns total packet length in bytes */
-size_t build_end_event_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_event_info_t *end_event_info, uint8_t trusted_packet_seq_id, uint8_t *track_uuid) {
+/***************************************************************************//**
+ * @brief Serialize measured cycles, MACs, and utilization for an end-event packet.
+ ******************************************************************************/
+size_t sli_ml_profiler_pkt_event_end(uint8_t *buf, size_t buf_len, sl_ml_profiler_event_info_t *end_event_info, uint8_t trusted_packet_seq_id, uint8_t *track_uuid) {
 
     if (buf_len < MIN_BUFFER_LENGTH_END_EVENT_PKT) {
         return 0; // Buffer too small

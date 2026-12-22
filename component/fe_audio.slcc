@@ -9,17 +9,17 @@ quality: production
 root_path: feature_generator/audio
 documentation:
   docset: machine-learning
-  document: aiml-reference-guide
+  document: aiml-reference-guide/fe-audio
 metadata:
   sbom:
     license: Zlib AND Apache-2.0
     upstream:
       name: Microfrontend
-      version: 2.3.1
+      version: f2b2b3f51cdf97fe190ef8bd6d1839013c9c179e
       supplier: The Tensorflow Authors
-      url: https://github.com/tensorflow/tensorflow/tree/master/tensorflow/lite/experimental/microfrontend
-      package_url: pkg:github/tensorflow/tensorflow@v2.3.1
-      comment: Microfrontend library to process audio that lives within the tensorflow repo on GitHub, version 2.3.1
+      url: https://github.com/tensorflow/tflite-micro/tree/main/tensorflow/lite/experimental/microfrontend/lib
+      package_url: pkg:github/tensorflow/tflite-micro@f2b2b3f51cdf97fe190ef8bd6d1839013c9c179e
+      comment: Microfrontend library from tflite-micro at f2b2b3f, with Silicon Labs patches in aiml/microfrontend/lib
 instantiable:
   prefix: inst
 provides:
@@ -41,11 +41,8 @@ requires:
     condition: [device_si91x]
   - name: sl_common
     condition: [device_efx]
-  - name: ml_cmsis_dsp_rfft_q15
-    condition: [device_si91x]
 recommends:
   - id: ml_cmsis_dsp_rfft_q15
-    condition: [device_efx]
 define:
   - name: SL_BOARD_SI91X
     value: 1
@@ -57,6 +54,9 @@ template_file:
   - path: inst/sl_fe_audio_instances.h.jinja
   - path: inst/sl_fe_audio_instances.c.jinja
 include:
+  - path: ..
+    file_list:
+      - path: sl_ml_parameter_types.h
   - path: inc
     file_list:
       - path: sl_fe_audio_si91x.h
@@ -109,6 +109,12 @@ source:
   - path: ../../microfrontend/lib/window.c
   - path: ../../microfrontend/lib/window_util.c
 toolchain_settings:
+  - option: iar_compiler_option
+    value: --preinclude=microfrontend/lib/utils.h # IAR: fprintf via __write in utils.h
+    condition: [toolchain_iar, device_efx]
+  - option: llvm_compiler_option
+    value: -include microfrontend/lib/utils.h # LLVM: fprintf shim in utils.h
+    condition: [toolchain_llvm, device_efx]
   - option: iar_compiler_option
     value: --diag_suppress=Pa205 # implicit float-to-double conversions in microfrontend math
   - option: iar_compiler_option

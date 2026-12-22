@@ -15,14 +15,12 @@
  *
  ******************************************************************************/
 #include "em_device.h"
-#include "em_cmu.h"
-#include "em_gpio.h"
-#include "em_usart.h"
 #include "sl_dma_manager.h"
 #include "sl_dma_channel.h"
 
 #include "sl_ml_arducam.h"
 #include "sl_ml_arducam_m_2mp_driver.h"
+#include "sli_ml_arducam_m_2mp_platform.h"
 
 static sl_dma_channel_handle_t tx_handle;
 static sl_dma_channel_handle_t rx_handle;
@@ -38,23 +36,6 @@ static void sli_on_dma_rx_complete_irq_handler(sl_dma_channel_handle_t *handle,
                                                 void *user_data,
                                                 bool error,
                                                 bool aborted);
-#define SL_CONCAT(A, B, C) A ## B ## C
-/* Generate the cmu clock symbol based on instance. */
-#define I2C_CLOCK(N) SL_CONCAT(cmuClock_I2C, N, )
-#define I2C_PORT(N) SL_CONCAT(I2C, N, )
-
-#define USART_CLOCK(N) SL_CONCAT(cmuClock_USART, N, )
-#define USART_PORT(N) SL_CONCAT(USART, N, )
-#define USART_RX_DMA_SIGNAL(N) SL_CONCAT(SL_DMA_SIGNAL_USART, N, _RXDATAV)
-#define USART_TX_DMA_SIGNAL(N) SL_CONCAT(SL_DMA_SIGNAL_USART, N, _TXBL)
-
-#if defined(_SILICON_LABS_32B_SERIES_2)
-#define ENABLE_SPI_INTERRUPT() LDMA->IEN_SET = (1 << arducam_context.dma_rx_channel)
-#define DISABLE_SPI_INTERRUPT() LDMA->IEN_CLR = (1 << arducam_context.dma_rx_channel)
-#else 
-#define ENABLE_SPI_INTERRUPT() LDMA->IEN |= (1 << arducam_context.dma_rx_channel)
-#define DISABLE_SPI_INTERRUPT() LDMA->IEN &= ~(1 << arducam_context.dma_rx_channel)
-#endif
 
 static void tx_cb(sl_dma_channel_handle_t *handle, void *user_data,
                    bool error, bool aborted)
@@ -68,6 +49,7 @@ static void tx_cb(sl_dma_channel_handle_t *handle, void *user_data,
     dma_error = true;
   }
 }
+
 /***************************************************************************//**
  *  Driver function to initialize arducam camera
  ******************************************************************************/
@@ -75,81 +57,35 @@ sl_status_t slx_ml_arducam_driver_init(const arducam_config_t* config)
 {
     sl_status_t status;
 
-    CMU_ClockEnable(cmuClock_GPIO, true);
-#if defined(_CMU_HFPERCLKEN0_MASK)
-    CMU_ClockEnable(cmuClock_HFPER, true);
-#endif
-
-    // ---------------------------------------------------
-    // Initialize SPI interface
-    // ---------------------------------------------------
-    CMU_ClockEnable(USART_CLOCK(ARDUCAM_USART_PERIPHERAL_NO), true);
-
-    // Configure GPIO mode
-    GPIO_PinModeSet(ARDUCAM_USART_CLK_PORT, ARDUCAM_USART_CLK_PIN, gpioModePushPull, 0); // US0_CLK is push pull
-    GPIO_PinModeSet(ARDUCAM_USART_CS_PORT,  ARDUCAM_USART_CS_PIN,  gpioModePushPull, 1); // US0_CS is push pull
-    GPIO_PinModeSet(ARDUCAM_USART_TX_PORT,  ARDUCAM_USART_TX_PIN,  gpioModePushPull, 1); // US0_TX (MOSI) is push pull
-    GPIO_PinModeSet(ARDUCAM_USART_RX_PORT,  ARDUCAM_USART_RX_PIN,  gpioModeInput, 1);    // US0_RX (MISO) is input
-
-    USART_InitSync_TypeDef usart_config = USART_INITSYNC_DEFAULT;
-    usart_config.master       = true;            // master mode
-    usart_config.baudrate     = 1000000;         // CLK freq is 1MHz 
-                                                 // NOTE: This can technically go up to 8M but can be unreliable depending on the hardware setup
-    usart_config.autoCsEnable = true;            // CS pin controlled by hardware, not firmware
-    usart_config.clockMode    = usartClockMode0; // clock idle low, sample on rising/first edge
-    usart_config.msbf         = true;            // send MSB first
-    usart_config.enable       = usartDisable;    // making sure USART isn't enabled until we set it up
-    USART_InitSync(USART_PORT(ARDUCAM_USART_PERIPHERAL_NO), &usart_config);
-
-    // Set USART pin locations
-#if defined(_SILICON_LABS_32B_SERIES_2)
-    GPIO->USARTROUTE[ARDUCAM_USART_PERIPHERAL_NO].ROUTEEN = GPIO_USART_ROUTEEN_TXPEN
-                                           | GPIO_USART_ROUTEEN_RXPEN
-                                           | GPIO_USART_ROUTEEN_CLKPEN;
-
-    GPIO->USARTROUTE[ARDUCAM_USART_PERIPHERAL_NO].TXROUTE = ((uint32_t)ARDUCAM_USART_TX_PORT
-                                            << _GPIO_USART_TXROUTE_PORT_SHIFT)
-                                           | ((uint32_t)ARDUCAM_USART_TX_PIN
-                                              << _GPIO_USART_TXROUTE_PIN_SHIFT);
-
-    GPIO->USARTROUTE[ARDUCAM_USART_PERIPHERAL_NO].RXROUTE = ((uint32_t)ARDUCAM_USART_RX_PORT
-                                            << _GPIO_USART_RXROUTE_PORT_SHIFT)
-                                           | ((uint32_t)ARDUCAM_USART_RX_PIN
-                                              << _GPIO_USART_RXROUTE_PIN_SHIFT);
-
-    GPIO->USARTROUTE[ARDUCAM_USART_PERIPHERAL_NO].CLKROUTE = ((uint32_t)ARDUCAM_USART_CLK_PORT
-                                             << _GPIO_USART_CLKROUTE_PORT_SHIFT)
-                                            | ((uint32_t)ARDUCAM_USART_CLK_PIN
-                                               << _GPIO_USART_CLKROUTE_PIN_SHIFT);
-
-#else
-    // Enable USART pins
-    USART_PORT(ARDUCAM_USART_PERIPHERAL_NO)->ROUTEPEN = USART_ROUTEPEN_CLKPEN | USART_ROUTEPEN_TXPEN | USART_ROUTEPEN_RXPEN;
-    USART_PORT(ARDUCAM_USART_PERIPHERAL_NO)->ROUTELOC0 = 
-        ((ARDUCAM_USART_CLK_LOC << _USART_ROUTELOC0_CLKLOC_SHIFT) |
-         (ARDUCAM_USART_TX_LOC  << _USART_ROUTELOC0_TXLOC_SHIFT)  |
-         (ARDUCAM_USART_RX_LOC  << _USART_ROUTELOC0_RXLOC_SHIFT)); 
-
-#endif 
-
-    // Enable USART
-    USART_Enable(USART_PORT(ARDUCAM_USART_PERIPHERAL_NO), usartEnable);
+    status = sli_arducam_hw_init();
+    if (status != SL_STATUS_OK) {
+        return status;
+    }
 
     // Allocate DMA channels for burst reads
     status = sl_dma_manager_allocate_channel(NULL, &arducam_context.dma_rx_channel);
     if (status != SL_STATUS_OK)
     {
+        (void)slx_ml_arducam_driver_deinit();
         return SL_STATUS_NO_MORE_RESOURCE;
     }
     status = sl_dma_channel_init(&rx_handle, NULL, arducam_context.dma_rx_channel,
                                   sli_on_dma_rx_complete_irq_handler, NULL);
     if (status != SL_STATUS_OK)
     {
+        sl_dma_channel_deinit(&rx_handle);
         sl_dma_manager_free_channel(NULL, arducam_context.dma_rx_channel);
+        (void)slx_ml_arducam_driver_deinit();
         return status;
     }
-    sl_dma_channel_set_peripheral_signal(&rx_handle,
-                                          USART_RX_DMA_SIGNAL(ARDUCAM_USART_PERIPHERAL_NO));
+    status = sli_arducam_dma_connect_rx(&rx_handle);
+    if (status != SL_STATUS_OK)
+    {
+        sl_dma_channel_deinit(&rx_handle);
+        sl_dma_manager_free_channel(NULL, arducam_context.dma_rx_channel);
+        (void)slx_ml_arducam_driver_deinit();
+        return status;
+    }
     s_dma_rx_channel_in_use = true;
 
     status = sl_dma_manager_allocate_channel(NULL, &arducam_context.dma_tx_channel);
@@ -158,6 +94,7 @@ sl_status_t slx_ml_arducam_driver_init(const arducam_config_t* config)
         sl_dma_channel_deinit(&rx_handle);
         sl_dma_manager_free_channel(NULL, arducam_context.dma_rx_channel);
         s_dma_rx_channel_in_use = false;
+        (void)slx_ml_arducam_driver_deinit();
         return SL_STATUS_NO_MORE_RESOURCE;
     }
     status = sl_dma_channel_init(&tx_handle, NULL, arducam_context.dma_tx_channel,
@@ -168,66 +105,30 @@ sl_status_t slx_ml_arducam_driver_init(const arducam_config_t* config)
         sl_dma_channel_deinit(&rx_handle);
         sl_dma_manager_free_channel(NULL, arducam_context.dma_rx_channel);
         s_dma_rx_channel_in_use = false;
+        (void)slx_ml_arducam_driver_deinit();
         return status;
     }
-    sl_dma_channel_set_peripheral_signal(&tx_handle,
-                                          USART_TX_DMA_SIGNAL(ARDUCAM_USART_PERIPHERAL_NO));
+    status = sli_arducam_dma_connect_tx(&tx_handle);
+    if (status != SL_STATUS_OK)
+    {
+        sl_dma_channel_deinit(&tx_handle);
+        sl_dma_manager_free_channel(NULL, arducam_context.dma_tx_channel);
+        sl_dma_channel_deinit(&rx_handle);
+        sl_dma_manager_free_channel(NULL, arducam_context.dma_rx_channel);
+        s_dma_rx_channel_in_use = false;
+        (void)slx_ml_arducam_driver_deinit();
+        return status;
+    }
     s_dma_tx_channel_in_use = true;
 
 
     // ---------------------------------------------------
-    // Initialize I2C interface
-    // ---------------------------------------------------
-    CMU_ClockEnable(I2C_CLOCK(ARDUCAM_I2C_PERIPHERAL_NO), true);
-
-    /* Output value must be set to 1 to not drive lines low. Set
-     SCL first, to ensure it is high before changing SDA. */
-    GPIO_PinModeSet(ARDUCAM_I2C_SCL_PORT, ARDUCAM_I2C_SCL_PIN, gpioModeWiredAndPullUp, 1);
-    GPIO_PinModeSet(ARDUCAM_I2C_SDA_PORT, ARDUCAM_I2C_SDA_PIN, gpioModeWiredAndPullUp, 1);
-   
-    /* In some situations, after a reset during an I2C transfer, the slave
-        device may be left in an unknown state. Send 9 clock pulses to
-        set slave in a defined state. */
-    for (int i = 0; i < 9; i++) 
-    {
-        GPIO_PinOutClear(ARDUCAM_I2C_SCL_PORT, ARDUCAM_I2C_SCL_PIN);
-        ARDUCAM_DELAY_US(100);
-        GPIO_PinOutSet(ARDUCAM_I2C_SCL_PORT, ARDUCAM_I2C_SCL_PIN);
-        ARDUCAM_DELAY_US(100);
-    }
-
-
-  /* Enable pins and set location */
-#if defined(_SILICON_LABS_32B_SERIES_2)
-    GPIO->I2CROUTE[ARDUCAM_I2C_PERIPHERAL_NO].ROUTEEN = GPIO_I2C_ROUTEEN_SDAPEN | GPIO_I2C_ROUTEEN_SCLPEN;
-    GPIO->I2CROUTE[ARDUCAM_I2C_PERIPHERAL_NO].SCLROUTE = 
-        (uint32_t)((ARDUCAM_I2C_SCL_PIN << _GPIO_I2C_SCLROUTE_PIN_SHIFT) | (ARDUCAM_I2C_SCL_PORT << _GPIO_I2C_SCLROUTE_PORT_SHIFT));
-    GPIO->I2CROUTE[ARDUCAM_I2C_PERIPHERAL_NO].SDAROUTE = 
-        (uint32_t)((ARDUCAM_I2C_SDA_PIN << _GPIO_I2C_SDAROUTE_PIN_SHIFT) | (ARDUCAM_I2C_SDA_PORT << _GPIO_I2C_SDAROUTE_PORT_SHIFT));
-
-#else
-    I2C_PORT(ARDUCAM_I2C_PERIPHERAL_NO)->ROUTEPEN  = I2C_ROUTEPEN_SDAPEN | I2C_ROUTEPEN_SCLPEN;
-    I2C_PORT(ARDUCAM_I2C_PERIPHERAL_NO)->ROUTELOC0 = (uint32_t)((ARDUCAM_I2C_SDA_LOC << _I2C_ROUTELOC0_SDALOC_SHIFT)
-                                     | (ARDUCAM_I2C_SCL_LOC << _I2C_ROUTELOC0_SCLLOC_SHIFT));
-#endif
-
-    I2C_Init_TypeDef i2c_config = I2C_INIT_DEFAULT;
-
-    i2c_config.enable = true;
-    i2c_config.master = true; /* master mode only */
-    i2c_config.freq = I2C_FREQ_STANDARD_MAX;
-    i2c_config.refFreq = 0;
-    i2c_config.clhr = i2cClockHLRStandard;
-
-    I2C_Init(I2C_PORT(ARDUCAM_I2C_PERIPHERAL_NO), &i2c_config);
-
-
-    // ---------------------------------------------------
-    // Initialize the OV2640 
+    // Initialize the OV2640
     // ---------------------------------------------------
     status = slx_ml_ov2640_init(config);
     if(status != SL_STATUS_OK)
     {
+        (void)slx_ml_arducam_driver_deinit();
         return status;
     }
 
@@ -253,6 +154,7 @@ sl_status_t slx_ml_arducam_driver_init(const arducam_config_t* config)
 
     if(reg_value != SPI_TEST_VALUE)
     {
+        (void)slx_ml_arducam_driver_deinit();
         return SL_STATUS_BUS_ERROR;
     }
 
@@ -263,6 +165,7 @@ sl_status_t slx_ml_arducam_driver_init(const arducam_config_t* config)
 
     if(reg_value != 1)
     {
+        (void)slx_ml_arducam_driver_deinit();
         return SL_STATUS_BUS_ERROR;
     }
 
@@ -274,11 +177,7 @@ sl_status_t slx_ml_arducam_driver_init(const arducam_config_t* config)
  ******************************************************************************/
 sl_status_t slx_ml_arducam_driver_deinit()
 {
-    I2C_Reset(I2C_PORT(ARDUCAM_I2C_PERIPHERAL_NO));
-    USART_Reset(USART_PORT(ARDUCAM_USART_PERIPHERAL_NO));
-
-    CMU_ClockEnable(I2C_CLOCK(ARDUCAM_I2C_PERIPHERAL_NO), false);
-    CMU_ClockEnable(USART_CLOCK(ARDUCAM_USART_PERIPHERAL_NO), false);
+    sli_arducam_hw_deinit();
 
     if (s_dma_rx_channel_in_use)
     {
@@ -341,7 +240,7 @@ sl_status_t slx_ml_arducam_driver_i2c_read_reg(uint8_t addr, uint8_t *val)
  *  Camera driver function used to write i2c registers.
  ******************************************************************************/
 sl_status_t slx_ml_arducam_driver_i2c_write_regs(
-    const reg_addr_value_t *regs, 
+    const reg_addr_value_t *regs,
     const reg_addr_value_t *action_list,
     uint8_t action_list_len
 )
@@ -382,30 +281,30 @@ sl_status_t slx_ml_arducam_driver_i2c_write_regs(
  ******************************************************************************/
 sl_status_t slx_ml_arducam_driver_spi_write_reg(uint8_t addr, uint8_t data)
 {
-    DISABLE_SPI_INTERRUPT();
+    sli_arducam_spi_dma_irq_enable(false);
 
     if(arducam_context.is_spi_active)
     {
-        ENABLE_SPI_INTERRUPT();
+        sli_arducam_spi_dma_irq_enable(true);
         return SL_STATUS_INVALID_STATE;
     }
 
     arducam_context.is_spi_active = true;
 
-    GPIO_PinOutClear(ARDUCAM_USART_CS_PORT,  ARDUCAM_USART_CS_PIN);
+    sli_arducam_cs_assert();
 
-    //ARDUCAM_DELAY_US(5);
+    sli_arducam_spi_bus_delay();
 
-    USART_SpiTransfer(USART_PORT(ARDUCAM_USART_PERIPHERAL_NO), addr | ARDUCHIP_RW_FLAG);
-    USART_SpiTransfer(USART_PORT(ARDUCAM_USART_PERIPHERAL_NO), data);
+    sli_arducam_spi_transfer(addr | ARDUCHIP_RW_FLAG);
+    sli_arducam_spi_transfer(data);
 
-    //ARDUCAM_DELAY_US(5);
+    sli_arducam_spi_bus_delay();
 
-    GPIO_PinOutSet(ARDUCAM_USART_CS_PORT,  ARDUCAM_USART_CS_PIN);
+    sli_arducam_cs_release();
 
     arducam_context.is_spi_active = false;
 
-    ENABLE_SPI_INTERRUPT();
+    sli_arducam_spi_dma_irq_enable(true);
 
     return SL_STATUS_OK;
 }
@@ -415,36 +314,36 @@ sl_status_t slx_ml_arducam_driver_spi_write_reg(uint8_t addr, uint8_t data)
  ******************************************************************************/
 sl_status_t slx_ml_arducam_driver_spi_read_reg(uint8_t addr, uint8_t *data_ptr)
 {
-    DISABLE_SPI_INTERRUPT();
+    sli_arducam_spi_dma_irq_enable(false);
 
     if(arducam_context.is_spi_active)
     {
-        ENABLE_SPI_INTERRUPT();
+        sli_arducam_spi_dma_irq_enable(true);
         return SL_STATUS_INVALID_STATE;
     }
 
     arducam_context.is_spi_active = true;
 
-    GPIO_PinOutClear(ARDUCAM_USART_CS_PORT,  ARDUCAM_USART_CS_PIN);
+    sli_arducam_cs_assert();
 
-    //ARDUCAM_DELAY_US(5);
+    sli_arducam_spi_bus_delay();
 
-    USART_SpiTransfer(USART_PORT(ARDUCAM_USART_PERIPHERAL_NO), addr);
-    *data_ptr = USART_SpiTransfer(USART_PORT(ARDUCAM_USART_PERIPHERAL_NO), 0xFF);
+    sli_arducam_spi_transfer(addr);
+    *data_ptr = sli_arducam_spi_transfer(0xFF);
 
-    //ARDUCAM_DELAY_US(5);
+    sli_arducam_spi_bus_delay();
 
-    GPIO_PinOutSet(ARDUCAM_USART_CS_PORT,  ARDUCAM_USART_CS_PIN);
+    sli_arducam_cs_release();
 
     arducam_context.is_spi_active = false;
 
-    ENABLE_SPI_INTERRUPT();
+    sli_arducam_spi_dma_irq_enable(true);
 
     return SL_STATUS_OK;
 }
 
 /***************************************************************************//**
- *  Clear spesific bits on spi register.
+ *  Clear specific bits on spi register.
  ******************************************************************************/
 sl_status_t slx_ml_arducam_driver_spi_clear_bit(uint8_t addr, uint8_t bits)
 {
@@ -460,7 +359,7 @@ sl_status_t slx_ml_arducam_driver_spi_clear_bit(uint8_t addr, uint8_t bits)
 }
 
 /***************************************************************************//**
- *  Set spesific bits on spi register.
+ *  Set specific bits on spi register.
  ******************************************************************************/
 sl_status_t slx_ml_arducam_driver_spi_set_bit(uint8_t addr, uint8_t bits)
 {
@@ -480,23 +379,25 @@ sl_status_t slx_ml_arducam_driver_spi_set_bit(uint8_t addr, uint8_t bits)
  ******************************************************************************/
 sl_status_t slx_ml_arducam_driver_spi_burst_read(uint8_t *buffer, uint32_t length)
 {
-    DISABLE_SPI_INTERRUPT();
+    sli_arducam_spi_dma_irq_enable(false);
 
     if(arducam_context.is_spi_active)
     {
-        ENABLE_SPI_INTERRUPT();
+        sli_arducam_spi_dma_irq_enable(true);
         return SL_STATUS_INVALID_STATE;
     }
 
     arducam_context.is_spi_active = true;
 
-    GPIO_PinOutClear(ARDUCAM_USART_CS_PORT, ARDUCAM_USART_CS_PIN);
+    sli_arducam_cs_assert();
 
-    USART_SpiTransfer(USART_PORT(ARDUCAM_USART_PERIPHERAL_NO), BURST_FIFO_READ);
+    sli_arducam_spi_bus_delay();
+
+    sli_arducam_spi_transfer(BURST_FIFO_READ);
 
     if(arducam_context.add_dummy_byte_to_burst_read)
     {
-        USART_SpiTransfer(USART_PORT(ARDUCAM_USART_PERIPHERAL_NO), 0x00);
+        sli_arducam_spi_transfer(0x00);
     }
 
     arducam_context.dma_length_remaining = length;
@@ -504,7 +405,7 @@ sl_status_t slx_ml_arducam_driver_spi_burst_read(uint8_t *buffer, uint32_t lengt
     is_first_dma_call = true;
 
     /* Must re-enable LDMA IRQ for the RX channel before DMA runs; polled SPI helpers do this, burst read must too. */
-    ENABLE_SPI_INTERRUPT();
+    sli_arducam_spi_dma_irq_enable(true);
 
     sli_on_dma_rx_complete_irq_handler(&rx_handle, NULL, false, false);
 
@@ -568,17 +469,7 @@ sl_status_t slx_ml_arducam_driver_get_fifo_size(uint32_t *size_ptr)
  ******************************************************************************/
 sl_status_t sli_do_i2c_transfer(I2C_TransferSeq_TypeDef *seq)
 {
-    I2C_TransferReturn_TypeDef ret;
-    uint32_t timeout = 300000;
-
-    /* Do a polled transfer */
-    ret = I2C_TransferInit(I2C_PORT(ARDUCAM_I2C_PERIPHERAL_NO), seq);
-    while (ret == i2cTransferInProgress && timeout--) 
-    {
-        ret = I2C_Transfer(I2C_PORT(ARDUCAM_I2C_PERIPHERAL_NO));
-    }
-
-  return (ret == i2cTransferDone) ? SL_STATUS_OK : SL_STATUS_BUS_ERROR;
+    return sli_arducam_i2c_do_transfer(seq);
 }
 
 /***************************************************************************//**
@@ -596,7 +487,7 @@ void sli_on_dma_rx_complete_irq_handler(sl_dma_channel_handle_t *handle,
     (void)user_data;
 
     if (error || aborted) {
-        GPIO_PinOutSet(ARDUCAM_USART_CS_PORT, ARDUCAM_USART_CS_PIN);
+        sli_arducam_cs_release();
         arducam_context.is_spi_active = false;
         dma_error = true;
         return;
@@ -613,7 +504,7 @@ void sli_on_dma_rx_complete_irq_handler(sl_dma_channel_handle_t *handle,
 
     if(arducam_context.dma_length_remaining == 0)
     {
-        GPIO_PinOutSet(ARDUCAM_USART_CS_PORT, ARDUCAM_USART_CS_PIN);
+        sli_arducam_cs_release();
         arducam_context.state = CAMERA_STATE_READ_COMPLETE;
         arducam_context.is_spi_active = false;
         slx_ml_arducam_poll();
@@ -623,14 +514,14 @@ void sli_on_dma_rx_complete_irq_handler(sl_dma_channel_handle_t *handle,
     const uint32_t chunk_length = MIN(MAX_DMA_LENGTH, arducam_context.dma_length_remaining);
 
     status = sl_dma_channel_submit_transfer_p2m(&rx_handle,
-                                                 (void *)&USART_PORT(ARDUCAM_USART_PERIPHERAL_NO)->RXDATA,
+                                                 sli_arducam_dma_spi_rx_reg_addr(),
                                                  arducam_context.dma_rx_ptr,
                                                  chunk_length,
                                                  SL_DMA_CTRL_SIZE_BYTE,
                                                  NULL);
     if (status != SL_STATUS_OK)
     {
-        GPIO_PinOutSet(ARDUCAM_USART_CS_PORT, ARDUCAM_USART_CS_PIN);
+        sli_arducam_cs_release();
         arducam_context.is_spi_active = false;
         dma_error = true;
         return;
@@ -638,13 +529,13 @@ void sli_on_dma_rx_complete_irq_handler(sl_dma_channel_handle_t *handle,
 
     status = sl_dma_channel_submit_transfer_m2p(&tx_handle,
                                                  (void *)&dummy_tx_buffer,
-                                                 (void *)&USART_PORT(ARDUCAM_USART_PERIPHERAL_NO)->TXDATA,
+                                                 sli_arducam_dma_spi_tx_reg_addr(),
                                                  chunk_length,
                                                  SL_DMA_CTRL_SIZE_BYTE,
                                                  NULL);
     if (status != SL_STATUS_OK)
     {
-        GPIO_PinOutSet(ARDUCAM_USART_CS_PORT, ARDUCAM_USART_CS_PIN);
+        sli_arducam_cs_release();
         arducam_context.is_spi_active = false;
         dma_error = true;
         return;

@@ -1,7 +1,7 @@
 project_name: aiml_zigbee_soc_z3_switch_with_voice_efr32
-label: AI/ML - SoC Z3SwitchWithVoice EFR32
+label: EdgeML - Zigbee SoC Z3 Switch With Voice EFR32
 package: aiml_app
-category: AI/ML Application
+category: EdgeML Application
 quality: production
 description: >
   Zigbee 3.0 Switch with Voice sample. Uses the Silicon Labs ML compiler(TensorFlow Lite Micro + MVP)
@@ -66,6 +66,8 @@ component:
 - id: dma_channel
 define:
 - name: DEBUG_EFM
+  # Uncomment next line to enable verbose model output logging.
+  # - name: VERBOSE_MODEL_OUTPUT_LOGS
 configuration:
 - name: SL_BOARD_ENABLE_VCOM
   value: 1
@@ -117,7 +119,6 @@ source:
 - path: app.c
 - path: recognize_commands.cc
 - path: keyword_detection.cc
-- path: config/keyword_detection_config.cc
 config_file:
 - path: config/compiler/keyword_spotting_on_off_v2.mlconf
   directory: tflite
@@ -172,6 +173,10 @@ tag:
 - hardware:device:ram:56
 - hardware:device:flash:130
 
+- hwfilter:board:brd2601b|brd2608a|brd2608b
+- toolchain:gcc
+- toolchain:iar
+- toolchain:llvm
 readme:
 - path: readme.md
 
@@ -191,8 +196,8 @@ filter:
 sdk_extension:
 - id: aiml
   vendor: silabs
-  version: 3.0.2
+  version: 3.1.0
 sdk:
   id: simplicity_sdk
   vendor: silabs
-  version: 2026.6.2
+  version: 2026.12.0

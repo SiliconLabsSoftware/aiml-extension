@@ -91,7 +91,7 @@ sl_status_t sli_mvp_ml_fully_connected_s8(const sli_mvp_ml_fully_connected_s8_pa
  * @details
  *   The fully connected function needs to operate on a bias represented by a
  *   16 bit floating point number. In the conversion process the bias value is
- *   also scaled down in order to perform calculations withing the 16 bit
+ *   also scaled down in order to perform calculations within the 16 bit
  *   floating point range.
  *
  * @param[in] bias

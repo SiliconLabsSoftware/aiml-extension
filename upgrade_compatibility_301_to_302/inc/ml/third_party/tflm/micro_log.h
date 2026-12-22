@@ -1,6 +1,6 @@
 /*******************************************************************************
  * @file micro_log.h
- * @brief Deprecated redirect for aiml 3.0.1 `ml/third_party/tflm/micro_log.h`.
+ * @brief Deprecated redirect for aiml 3.0.1 `micro_log.h`.
  *******************************************************************************
  * # License
  * <b>Copyright 2026 Silicon Laboratories Inc. www.silabs.com</b>
@@ -17,7 +17,7 @@
 
 #pragma once
 
-#pragma message("ml/third_party/tflm/micro_log.h is deprecated; use micro_log.h. \
+#pragma message("micro_log.h is deprecated; use micro_log.h. \
 This header will be removed in a future release.")
 
 /* Prefixed path so this shim does not include itself. */

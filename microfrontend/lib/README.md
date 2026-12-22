@@ -51,7 +51,7 @@ Extra features of this frontend library include a noise reduction module, as
 well as a gain control module.
 
 **Noise cancellation**. Removes stationary noise from each channel of the signal
-using a low pass filter. Enabled by default.
+using a low pass filter.
 
 **Gain control**. A novel automatic gain control based dynamic compression to
 replace the widely used static (such as log or root) compression. Disabled

@@ -28,7 +28,7 @@ extern "C" {
 
 /**
  * @brief Brightness levels
- * 
+ *
  * @ref ARDUCAM_SETTING_BRIGHTNESS min/max levels
  */
 #define ARDUCAM_BRIGHTNESS_LEVEL_MIN     -2
@@ -37,7 +37,7 @@ extern "C" {
 
 /**
  * @brief Contrast levels
- * 
+ *
  * @ref ARDUCAM_SETTING_CONTRAST min/max levels
  */
 #define ARDUCAM_CONTRAST_LEVEL_MIN       -2
@@ -46,7 +46,7 @@ extern "C" {
 
 /**
  * @brief Saturation levels
- * 
+ *
  * @ref ARDUCAM_SETTING_SATURATION min/max levels
  */
 #define ARDUCAM_SATURATION_LEVEL_MIN     -2
@@ -55,7 +55,7 @@ extern "C" {
 
 /**
  * @brief Gain ceiling levels
- * 
+ *
  * @ref ARDUCAM_SETTING_GAINCEILING min/max levels
  */
 #define ARDUCAM_GAINCEILING_MIN         0
@@ -64,7 +64,7 @@ extern "C" {
 
 /**
  * @brief Camera setting
- * 
+ *
  * Setting supported by @ref arducam_set_setting() API
  */
 typedef enum
@@ -83,7 +83,7 @@ typedef enum
 
 /**
  * @brief Camera sensor resolution
- * 
+ *
  * Resolutions supported by camera's sensor
  */
 typedef enum
@@ -103,7 +103,7 @@ typedef enum
 
 /**
  * @brief Data format
- * 
+ *
  * Supported data formats
  */
 typedef enum
@@ -116,10 +116,10 @@ typedef enum
 
 /**
  * @brief Special effects
- * 
+ *
  * Special effects supported by @ref ARDUCAM_SETTING_SPECIALEFFECT setting
  */
-typedef enum 
+typedef enum
 {
     ARDUCAM_SPECIALEFFECT_NONE      = 0,
     ARDUCAM_SPECIALEFFECT_NEGATIVE  = 1,
@@ -134,7 +134,7 @@ typedef enum
 
 /**
  * @brief Driver configuration
- * 
+ *
  * Configuration values provided to @ref arducam_init().
  */
 typedef struct
@@ -150,7 +150,7 @@ typedef struct
 
 /**
  * @brief Default driver configuration
- * 
+ *
  * Default config uses:
  * - data_format = @ref ARDUCAM_DATA_FORMAT_RGB888
  * - sensor_resolution = @ref ARDUCAM_RESOLUTION_AUTO

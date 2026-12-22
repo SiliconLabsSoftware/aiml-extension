@@ -1,743 +1,883 @@
 <?xml version="1.0"?>
 <demos xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.silabs.com/ss/Demo.ecore">
-  <demo name="brd2505a.demo.aiml_soc_blink_efr32" label="AI/ML - SoC Blink EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Blink EFR32" />
-    <property key="core.partCompatibility" value=".*ef.32.g2[468].*" />
+  <demo name="brd2505a.demo.aiml_soc_blink" label="EdgeML - SoC Blink">
+    <property key="demos.blurb" value="EdgeML - SoC Blink" />
+    <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2505a" />
-    <property key="core.readmeFiles" value="aiml_soc_blink_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2505a/aiml_soc_blink_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="core.readmeFiles" value="aiml_soc_blink/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2505a/aiml_soc_blink.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application demonstrates a model trained to replicate a sine function. The model is continuously fed with values ranging from 0 to 2pi, and the output of the model is used to control the intensity of an LED.</description>
   </demo>
-  <demo name="brd2506a.demo.aiml_soc_blink_efr32" label="AI/ML - SoC Blink EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Blink EFR32" />
-    <property key="core.partCompatibility" value=".*ef.32.g2[468].*" />
+  <demo name="brd2506a.demo.aiml_soc_blink" label="EdgeML - SoC Blink">
+    <property key="demos.blurb" value="EdgeML - SoC Blink" />
+    <property key="core.partCompatibility" value=".*ef.32.g28.*" />
     <property key="core.boardCompatibility" value="brd2506a" />
-    <property key="core.readmeFiles" value="aiml_soc_blink_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2506a/aiml_soc_blink_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="core.readmeFiles" value="aiml_soc_blink/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2506a/aiml_soc_blink.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application demonstrates a model trained to replicate a sine function. The model is continuously fed with values ranging from 0 to 2pi, and the output of the model is used to control the intensity of an LED.</description>
   </demo>
-  <demo name="brd2601b.demo.aiml_soc_anomaly_detection_efr32" label="AI/ML - SoC Anomaly Detection EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Anomaly Detection EFR32" />
+  <demo name="brd2601b.demo.aiml_ble_soc_audio_classifier_efr32_micriumos" label="EdgeML - BLE SoC Audio Classifier MicriumOS EFR32">
+    <property key="demos.blurb" value="EdgeML - BLE SoC Audio Classifier MicriumOS EFR32" />
+    <property key="core.partCompatibility" value=".*ef.32.g24.*" />
+    <property key="core.boardCompatibility" value="brd2601b" />
+    <property key="core.readmeFiles" value="aiml_ble_soc_audio_classifier_efr32_micriumos/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2601b/aiml_ble_soc_audio_classifier_efr32_micriumos.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="EXPERIMENTAL" />
+    <description>This application uses TensorFlow Lite for Microcontrollers to classify audio data recorded on the microphone in a MicriumOS kernel task. The classification is used to control LEDs on the board and transmit results to a connected Bluetooth Low Energy client.</description>
+  </demo>
+  <demo name="brd2601b.demo.aiml_soc_anomaly_detection_efr32" label="EdgeML - SoC Anomaly Detection EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Anomaly Detection EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g24.*" />
     <property key="core.boardCompatibility" value="brd2601b" />
     <property key="core.readmeFiles" value="aiml_soc_anomaly_detection_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2601b/aiml_soc_anomaly_detection_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2601b/aiml_soc_anomaly_detection_efr32.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application demonstrates a model trained to detect anomalies in imu series data. The detected class (anomaly/no anomaly) is printed to the serial port.</description>
+    <description>This application demonstrates a model trained to recognize anomalies in device handling to mimic detecting use-cases such as device tampering. It uses the accelerometer and gyroscope input to detect sudden jerks. The detected output is printed to the serial port.</description>
   </demo>
-  <demo name="brd2601b.demo.aiml_soc_audio_classifier_efr32_micriumos" label="AI/ML - SoC Audio Classifier MicriumOS EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Audio Classifier MicriumOS EFR32" />
+  <demo name="brd2601b.demo.aiml_soc_audio_classifier_efr32_micriumos" label="EdgeML - SoC Audio Classifier MicriumOS EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Audio Classifier MicriumOS EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g24.*" />
     <property key="core.boardCompatibility" value="brd2601b" />
     <property key="core.readmeFiles" value="aiml_soc_audio_classifier_efr32_micriumos/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2601b/aiml_soc_audio_classifier_efr32_micriumos.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2601b/aiml_soc_audio_classifier_efr32_micriumos.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application uses TensorFlow Lite for Microcontrollers to classify audio data recorded on the microphone in a MicriumOS kernel task. The classification is used to control a LED on the board.</description>
   </demo>
-  <demo name="brd2601b.demo.aiml_soc_blink_efr32" label="AI/ML - SoC Blink EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Blink EFR32" />
+  <demo name="brd2601b.demo.aiml_soc_blink" label="EdgeML - SoC Blink">
+    <property key="demos.blurb" value="EdgeML - SoC Blink" />
     <property key="core.partCompatibility" value=".*ef.32.g24.*" />
     <property key="core.boardCompatibility" value="brd2601b" />
-    <property key="core.readmeFiles" value="aiml_soc_blink_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2601b/aiml_soc_blink_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="core.readmeFiles" value="aiml_soc_blink/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2601b/aiml_soc_blink.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application demonstrates a model trained to replicate a sine function. The model is continuously fed with values ranging from 0 to 2pi, and the output of the model is used to control the intensity of an LED.</description>
   </demo>
-  <demo name="brd2601b.demo.aiml_soc_data_capture_efr32" label="AI/ML - SoC Data Capture EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Data Capture EFR32" />
+  <demo name="brd2601b.demo.aiml_soc_data_capture_efr32" label="EdgeML - SoC Data Capture EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Data Capture EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g24.*" />
     <property key="core.boardCompatibility" value="brd2601b" />
     <property key="core.readmeFiles" value="aiml_soc_data_capture_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2601b/aiml_soc_data_capture_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2601b/aiml_soc_data_capture_efr32.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application captures IMU sensor data and logs it to CSV format for machine learning dataset generation.</description>
+    <description>This application captures data through IMU Sensors. The captured data (Accelerometer, Gyrsocope,Orientation) is streamed over the JLINK Stream to be used as a dataset for other data capturing apps.</description>
   </demo>
-  <demo name="brd2601b.demo.aiml_soc_image_classifier_efr32" label="AI/ML - SoC Image Classifier EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Image Classifier EFR32" />
+  <demo name="brd2601b.demo.aiml_soc_image_classifier" label="EdgeML - SoC Image Classifier">
+    <property key="demos.blurb" value="EdgeML - SoC Image Classifier" />
     <property key="core.partCompatibility" value=".*ef.32.g24.*" />
     <property key="core.boardCompatibility" value="brd2601b" />
-    <property key="core.readmeFiles" value="aiml_soc_image_classifier_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2601b/aiml_soc_image_classifier_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="core.readmeFiles" value="aiml_soc_image_classifier/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2601b/aiml_soc_image_classifier.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to classify Hand gestures captured on camera images in a MicriumOS kernel task. The classification is used to control a LED on the board.</description>
+    <description>This application uses TensorFlow Lite for Microcontrollers to classify image captured on the camera. The classification results are displayed in VCOM serial port. Image data streamed over JLink using image feature generation component.</description>
   </demo>
-  <demo name="brd2601b.demo.aiml_soc_magic_wand_efr32" label="AI/ML - SoC Magic Wand EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Magic Wand EFR32" />
+  <demo name="brd2601b.demo.aiml_soc_magic_wand_efr32" label="EdgeML - SoC Magic Wand EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Magic Wand EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g24.*" />
     <property key="core.boardCompatibility" value="brd2601b" />
     <property key="core.readmeFiles" value="aiml_soc_magic_wand_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2601b/aiml_soc_magic_wand_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2601b/aiml_soc_magic_wand_efr32.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application demonstrates a model trained to recognize various hand gestures with an accelerometer. The detected gestures are printed to the serial port.</description>
   </demo>
-  <demo name="brd2601b.demo.aiml_soc_model_profiler_efr32" label="AI/ML - SoC Model Profiler EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Model Profiler EFR32" />
+  <demo name="brd2601b.demo.aiml_soc_model_profiler" label="EdgeML - SoC Model Profiler">
+    <property key="demos.blurb" value="EdgeML - SoC Model Profiler" />
     <property key="core.partCompatibility" value=".*ef.32.g24.*" />
     <property key="core.boardCompatibility" value="brd2601b" />
-    <property key="core.readmeFiles" value="aiml_soc_model_profiler_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2601b/aiml_soc_model_profiler_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="core.readmeFiles" value="aiml_soc_model_profiler/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2601b/aiml_soc_model_profiler.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application profiles a ML model. The ML model is loaded as a byte array which is generated from a Tensorflow tflite model file. Profiling is performed by running one inference with the model.</description>
   </demo>
-  <demo name="brd2601b.demo.aiml_soc_profiler_firmware_efr32" label="AI/ML - SoC Profiler Firmware EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Profiler Firmware EFR32" />
+  <demo name="brd2601b.demo.aiml_soc_profiler_firmware" label="EdgeML - SoC Profiler Firmware">
+    <property key="demos.blurb" value="EdgeML - SoC Profiler Firmware" />
     <property key="core.partCompatibility" value=".*ef.32.g24.*" />
     <property key="core.boardCompatibility" value="brd2601b" />
-    <property key="core.readmeFiles" value="aiml_soc_profiler_firmware_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2601b/aiml_soc_profiler_firmware_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="core.readmeFiles" value="aiml_soc_profiler_firmware/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2601b/aiml_soc_profiler_firmware.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application uses TensorFlow Lite for Microcontrollers together with the ml_profiler component to profile machine learning models on EFR Series 2 boards.</description>
+    <description>Firmware for TensorFlow Lite for Microcontrollers plus the ML profiler on EFR32 and SiWG301/SiMG301. The default flatbuffer is compiled for the selected board by the ml_compiler.</description>
   </demo>
-  <demo name="brd2601b.demo.aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos" label="AI/ML - SoC Voice Control Light Blink Concurrent EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Voice Control Light Blink Concurrent EFR32" />
+  <demo name="brd2601b.demo.aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos" label="EdgeML - SoC Voice Control Light + Sine Blink concurrent MicriumOS EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light + Sine Blink concurrent MicriumOS EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g24.*" />
     <property key="core.boardCompatibility" value="brd2601b" />
     <property key="core.readmeFiles" value="aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2601b/aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2601b/aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="EXPERIMENTAL" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words 'on' and 'off' from audio data recorded on the microphone in a MicriumOS kernel task. When 'on' is detected, a sine blink model drives LED0 with PWM for three full cycles, then leaves the LED on. The concurrent variant keeps both the keyword spotting and blink models initialized in RAM.</description>
+    <description>This application uses a keyword spotting model to detect the spoken words "on" and "off" from microphone audio in a MicriumOS kernel task. When "on" is detected, a sine blink model drives LED0 with PWM for three cycles, then leaves the LED on. The concurrent load variant keeps both models initialized in RAM so the blink model is available without swapping model memory.</description>
   </demo>
-  <demo name="brd2601b.demo.aiml_soc_voice_control_light_blink_sequential_efr32_micriumos" label="AI/ML - SoC Voice Control Light Blink Sequential EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Voice Control Light Blink Sequential EFR32" />
+  <demo name="brd2601b.demo.aiml_soc_voice_control_light_blink_sequential_efr32_micriumos" label="EdgeML - SoC Voice Control Light + Sine Blink sequential MicriumOS EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light + Sine Blink sequential MicriumOS EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g24.*" />
     <property key="core.boardCompatibility" value="brd2601b" />
     <property key="core.readmeFiles" value="aiml_soc_voice_control_light_blink_sequential_efr32_micriumos/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2601b/aiml_soc_voice_control_light_blink_sequential_efr32_micriumos.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2601b/aiml_soc_voice_control_light_blink_sequential_efr32_micriumos.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="EXPERIMENTAL" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words 'on' and 'off' from audio data recorded on the microphone in a MicriumOS kernel task. When 'on' is detected, a sine blink model drives LED0 with PWM for three full cycles, then leaves the LED on. The sequential variant keeps only one model initialized in RAM at a time.</description>
+    <description>This application uses a keyword spotting model to detect the spoken words "on" and "off" from microphone audio in a MicriumOS kernel task. When "on" is detected, the firmware sequentially loads a sine blink model to drive LED0 with PWM for three cycles, then returns to keyword spotting while keeping only one model initialized in RAM at a time.</description>
   </demo>
-  <demo name="brd2601b.demo.aiml_soc_voice_control_light_efr32_micriumos" label="AI/ML - SoC Voice Control Light EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Voice Control Light EFR32" />
+  <demo name="brd2601b.demo.aiml_soc_voice_control_light_efr32_micriumos" label="EdgeML - SoC Voice Control Light MicriumOS EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light MicriumOS EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g24.*" />
     <property key="core.boardCompatibility" value="brd2601b" />
     <property key="core.readmeFiles" value="aiml_soc_voice_control_light_efr32_micriumos/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2601b/aiml_soc_voice_control_light_efr32_micriumos.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2601b/aiml_soc_voice_control_light_efr32_micriumos.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words 'on' and 'off' from audio data recorded on the microphone in a MicriumOS kernel task. The detected keywords are used to control an LED on the board.</description>
+    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words "on" and "off" from audio data recorded on the microphone in a MicriumOS kernel task. The detected keywords are used to control an LED on the board.</description>
   </demo>
-  <demo name="brd2601b.demo.aiml_zigbee_soc_z3_switch_with_voice_efr32" label="AI/ML - SoC Zigbee 3.0 Switch with Voice EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Zigbee 3.0 Switch with Voice EFR32" />
+  <demo name="brd2601b.demo.aiml_zigbee_soc_z3_switch_with_voice_efr32" label="EdgeML - Zigbee SoC Z3 Switch With Voice EFR32">
+    <property key="demos.blurb" value="EdgeML - Zigbee SoC Z3 Switch With Voice EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g24.*" />
     <property key="core.boardCompatibility" value="brd2601b" />
     <property key="core.readmeFiles" value="aiml_zigbee_soc_z3_switch_with_voice_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2601b/aiml_zigbee_soc_z3_switch_with_voice_efr32.s37" />
-    <property key="filters" value="Wireless\ Technology|Zigbee Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2601b/aiml_zigbee_soc_z3_switch_with_voice_efr32.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC Project\ Difficulty|Advanced Wireless\ Technology|Zigbee" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>Zigbee 3.0 Switch with Voice sample.</description>
+    <description>Zigbee 3.0 Switch with Voice sample. Uses the Silicon Labs ML compiler(TensorFlow Lite Micro + MVP) for keyword spotting.</description>
   </demo>
-  <demo name="brd2605a.demo.aiml_soc_audio_classifier_siwg917" label="AI/ML - SoC Audio Classifier SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Audio Classifier SiWG917" />
+  <demo name="brd2605a.demo.aiml_soc_audio_classifier_siwg917" label="EdgeML - SoC Audio Classifier SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Audio Classifier SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd2605a" />
     <property key="core.readmeFiles" value="aiml_soc_audio_classifier_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605a/aiml_soc_audio_classifier_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605a/aiml_soc_audio_classifier_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to classify audio data recorded on the microphone. The classification is used to control a LED on the board.</description>
+    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words "on" and "off" from audio data recorded on the microphone. The detected keywords are used to control an LED on the board.</description>
   </demo>
-  <demo name="brd2605a.demo.aiml_soc_blink_siwg917" label="AI/ML - SoC Blink SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Blink SiWG917" />
+  <demo name="brd2605a.demo.aiml_soc_blink_siwg917" label="EdgeML - SoC Blink SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Blink SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd2605a" />
     <property key="core.readmeFiles" value="aiml_soc_blink_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605a/aiml_soc_blink_siwg917.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605a/aiml_soc_blink_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application demonstrates a model trained to replicate a sine function. The model is continuously fed with values ranging from 0 to 2pi, and the output of the model is used to control the intensity of an LED.</description>
   </demo>
-  <demo name="brd2605a.demo.aiml_soc_magic_wand_siwg917" label="AI/ML - SoC Magic Wand SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Magic Wand SiWG917" />
+  <demo name="brd2605a.demo.aiml_soc_magic_wand_siwg917" label="EdgeML - SoC Magic Wand SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Magic Wand SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd2605a" />
     <property key="core.readmeFiles" value="aiml_soc_magic_wand_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605a/aiml_soc_magic_wand_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
-    <property key="core.quality" value="PRODUCTION" />
-    <description>This application demonstrates a model trained to recognize various hand gestures with an accelerometer. The detected gestures are printed to the serial port.</description>
-  </demo>
-  <demo name="brd2605a.demo.aiml_soc_model_profiler_siwg917" label="AI/ML - SoC Model Profiler SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Model Profiler SiWG917" />
-    <property key="core.partCompatibility" value=".*" />
-    <property key="core.boardCompatibility" value="brd2605a" />
-    <property key="core.readmeFiles" value="aiml_soc_model_profiler_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605a/aiml_soc_model_profiler_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
-    <property key="core.quality" value="PRODUCTION" />
-    <description>This application profiles a ML model. The ML model is loaded as a byte array tflite model file. Profiling is performed which is generated from a Tensorflow by running one inference with the model.</description>
-  </demo>
-  <demo name="brd2605a.demo.aiml_soc_voice_control_light_blink_concurrent_siwg917" label="AI/ML - SoC Voice Control Light Blink Concurrent SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Voice Control Light Blink Concurrent SiWG917" />
-    <property key="core.partCompatibility" value=".*" />
-    <property key="core.boardCompatibility" value="brd2605a" />
-    <property key="core.readmeFiles" value="aiml_soc_voice_control_light_blink_concurrent_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605a/aiml_soc_voice_control_light_blink_concurrent_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
-    <property key="core.quality" value="EXPERIMENTAL" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words on and off from audio data recorded on the microphone. When on is detected, a sine blink model drives the indicator LED for three full cycles, then leaves the LED on. The concurrent variant keeps both the keyword spotting and blink models initialized in RAM.</description>
-  </demo>
-  <demo name="brd2605a.demo.aiml_soc_voice_control_light_blink_sequential_siwg917" label="AI/ML - SoC Voice Control Light Blink Sequential SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Voice Control Light Blink Sequential SiWG917" />
-    <property key="core.partCompatibility" value=".*" />
-    <property key="core.boardCompatibility" value="brd2605a" />
-    <property key="core.readmeFiles" value="aiml_soc_voice_control_light_blink_sequential_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605a/aiml_soc_voice_control_light_blink_sequential_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
-    <property key="core.quality" value="EXPERIMENTAL" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words on and off from audio data recorded on the microphone. When on is detected, a sine blink model drives the indicator LED for three full cycles, then leaves the LED on. The sequential variant keeps only one model initialized in RAM at a time.</description>
-  </demo>
-  <demo name="brd2605a.demo.aiml_soc_voice_control_light_siwg917" label="AI/ML - SoC Voice control light SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Voice control light SiWG917" />
-    <property key="core.partCompatibility" value=".*" />
-    <property key="core.boardCompatibility" value="brd2605a" />
-    <property key="core.readmeFiles" value="aiml_soc_voice_control_light_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605a/aiml_soc_voice_control_light_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
-    <property key="core.quality" value="PRODUCTION" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words on and off from audio data recorded on the microphone. The detected keywords are used to control an LED on the board.</description>
-  </demo>
-  <demo name="brd2605a.demo.aiml_wifi_soc_led_switch_siwg917_freertos" label="AI/ML - SoC Wi-Fi UDP LED Switch FreeRTOS SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Wi-Fi UDP LED Switch FreeRTOS SiWG917" />
-    <property key="core.partCompatibility" value=".*" />
-    <property key="core.boardCompatibility" value="brd2605a" />
-    <property key="core.readmeFiles" value="aiml_wifi_soc_led_switch_siwg917_freertos/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605a/aiml_wifi_soc_led_switch_siwg917_freertos.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
-    <property key="core.quality" value="EXPERIMENTAL" />
-    <description>This application runs on SiWx917 under FreeRTOS as a Wi-Fi station. It joins an access point, obtains an IPv4 address, listens on a UDP port, and turns the board blue LED on or off when incoming datagram payloads contain the substrings on or off.</description>
-  </demo>
-  <demo name="brd2605a.demo.aiml_wifi_soc_voice_control_light_siwg917_freertos" label="AI/ML - SoC Wi-Fi Voice Control Light FreeRTOS SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Wi-Fi Voice Control Light FreeRTOS SiWG917" />
-    <property key="core.partCompatibility" value=".*" />
-    <property key="core.boardCompatibility" value="brd2605a" />
-    <property key="core.readmeFiles" value="aiml_wifi_soc_voice_control_light_siwg917_freertos/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605a/aiml_wifi_soc_voice_control_light_siwg917_freertos.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
-    <property key="core.quality" value="EXPERIMENTAL" />
-    <description>This application uses TensorFlow Lite for Microcontrollers on SiWx917 with Wi-Fi and FreeRTOS to detect the spoken words on and off from audio data recorded on the microphone. The detected keywords are used to control an LED on the board or could be paired with aiml_wifi_soc_led_switch_freertos to control the LED's on that board</description>
-  </demo>
-  <demo name="brd2605b.demo.aiml_soc_audio_classifier_siwg917" label="AI/ML - SoC Audio Classifier SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Audio Classifier SiWG917" />
-    <property key="core.partCompatibility" value=".*" />
-    <property key="core.boardCompatibility" value="brd2605b" />
-    <property key="core.readmeFiles" value="aiml_soc_audio_classifier_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605b/aiml_soc_audio_classifier_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
-    <property key="core.quality" value="PRODUCTION" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to classify audio data recorded on the microphone. The classification is used to control a LED on the board.</description>
-  </demo>
-  <demo name="brd2605b.demo.aiml_soc_blink_siwg917" label="AI/ML - SoC Blink SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Blink SiWG917" />
-    <property key="core.partCompatibility" value=".*" />
-    <property key="core.boardCompatibility" value="brd2605b" />
-    <property key="core.readmeFiles" value="aiml_soc_blink_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605b/aiml_soc_blink_siwg917.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605a/aiml_soc_magic_wand_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application demonstrates a model trained to replicate a sine function. The model is continuously fed with values ranging from 0 to 2pi, and the output of the model is used to control the intensity of an LED.</description>
   </demo>
-  <demo name="brd2605b.demo.aiml_soc_magic_wand_siwg917" label="AI/ML - SoC Magic Wand SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Magic Wand SiWG917" />
+  <demo name="brd2605a.demo.aiml_soc_model_profiler_siwg917" label="EdgeML - SoC Model Profiler SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Model Profiler SiWG917" />
+    <property key="core.partCompatibility" value=".*" />
+    <property key="core.boardCompatibility" value="brd2605a" />
+    <property key="core.readmeFiles" value="aiml_soc_model_profiler_siwg917/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605a/aiml_soc_model_profiler_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="PRODUCTION" />
+    <description>This application profiles a ML model. The ML model is loaded as a byte array which is generated from a Tensorflow tflite model file. Profiling is performed by running one inference with the model.</description>
+  </demo>
+  <demo name="brd2605a.demo.aiml_soc_profiler_firmware_siwg917" label="EdgeML - SoC Profiler Firmware SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Profiler Firmware SiWG917" />
+    <property key="core.partCompatibility" value=".*" />
+    <property key="core.boardCompatibility" value="brd2605a" />
+    <property key="core.readmeFiles" value="aiml_soc_profiler_firmware_siwg917/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605a/aiml_soc_profiler_firmware_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="EXPERIMENTAL" />
+    <description>This application uses to generate firmware for TensorFlow Lite for Microcontrollers to profile tflite model on si91x boards.</description>
+  </demo>
+  <demo name="brd2605a.demo.aiml_soc_voice_control_light_blink_concurrent_siwg917" label="EdgeML - SoC Voice Control Light + Sine Blink concurrent SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light + Sine Blink concurrent SiWG917" />
+    <property key="core.partCompatibility" value=".*" />
+    <property key="core.boardCompatibility" value="brd2605a" />
+    <property key="core.readmeFiles" value="aiml_soc_voice_control_light_blink_concurrent_siwg917/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605a/aiml_soc_voice_control_light_blink_concurrent_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="EXPERIMENTAL" />
+    <description>This application uses a keyword spotting model to detect the spoken words "on" and "off" from microphone audio on SiWG917. When "on" is detected, a sine blink model drives the indicator LED with software PWM for three cycles, then leaves the LED on. The concurrent load variant keeps both models initialized in RAM so the blink model is available without swapping model memory.</description>
+  </demo>
+  <demo name="brd2605a.demo.aiml_soc_voice_control_light_blink_sequential_siwg917" label="EdgeML - SoC Voice Control Light + Sine Blink sequential SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light + Sine Blink sequential SiWG917" />
+    <property key="core.partCompatibility" value=".*" />
+    <property key="core.boardCompatibility" value="brd2605a" />
+    <property key="core.readmeFiles" value="aiml_soc_voice_control_light_blink_sequential_siwg917/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605a/aiml_soc_voice_control_light_blink_sequential_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="EXPERIMENTAL" />
+    <description>This application uses a keyword spotting model to detect the spoken words "on" and "off" from microphone audio on SiWG917. When "on" is detected, the firmware sequentially loads a sine blink model to drive the indicator LED with software PWM for three cycles, then returns to keyword spotting while keeping only one model initialized in RAM at a time.</description>
+  </demo>
+  <demo name="brd2605a.demo.aiml_soc_voice_control_light_siwg917" label="EdgeML - SoC Voice Control Light SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light SiWG917" />
+    <property key="core.partCompatibility" value=".*" />
+    <property key="core.boardCompatibility" value="brd2605a" />
+    <property key="core.readmeFiles" value="aiml_soc_voice_control_light_siwg917/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605a/aiml_soc_voice_control_light_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="PRODUCTION" />
+    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words "on" and "off" from audio data recorded on the microphone. The detected keywords are used to control an LED on the board.</description>
+  </demo>
+  <demo name="brd2605a.demo.aiml_wifi_soc_led_switch_siwg917_freertos" label="EdgeML - SoC Wi-Fi UDP LED Switch SiWG917 (FreeRTOS)">
+    <property key="demos.blurb" value="EdgeML - SoC Wi-Fi UDP LED Switch SiWG917 (FreeRTOS)" />
+    <property key="core.partCompatibility" value=".*" />
+    <property key="core.boardCompatibility" value="brd2605a" />
+    <property key="core.readmeFiles" value="aiml_wifi_soc_led_switch_siwg917_freertos/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605a/aiml_wifi_soc_led_switch_siwg917_freertos.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Beginner" />
+    <property key="core.quality" value="EXPERIMENTAL" />
+    <description>Wi-Fi station application for SiWx917 under FreeRTOS that joins an access point, listens on a UDP port, and controls the board LED when incoming datagrams contain the substrings on or off.</description>
+  </demo>
+  <demo name="brd2605a.demo.aiml_wifi_soc_voice_control_light_siwg917_freertos" label="EdgeML - SoC Wi-Fi Voice Control Light SiWG917 (FreeRTOS)">
+    <property key="demos.blurb" value="EdgeML - SoC Wi-Fi Voice Control Light SiWG917 (FreeRTOS)" />
+    <property key="core.partCompatibility" value=".*" />
+    <property key="core.boardCompatibility" value="brd2605a" />
+    <property key="core.readmeFiles" value="aiml_wifi_soc_voice_control_light_siwg917_freertos/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605a/aiml_wifi_soc_voice_control_light_siwg917_freertos.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Beginner" />
+    <property key="core.quality" value="EXPERIMENTAL" />
+    <description>This application uses TensorFlow Lite for Microcontrollers on SiWx917 with Wi-Fi and FreeRTOS to detect the spoken words "on" and "off" from microphone audio. Detected keywords control an LED on the board and those detections are sent over wifi to a remote device</description>
+  </demo>
+  <demo name="brd2605b.demo.aiml_soc_audio_classifier_siwg917" label="EdgeML - SoC Audio Classifier SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Audio Classifier SiWG917" />
+    <property key="core.partCompatibility" value=".*" />
+    <property key="core.boardCompatibility" value="brd2605b" />
+    <property key="core.readmeFiles" value="aiml_soc_audio_classifier_siwg917/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605b/aiml_soc_audio_classifier_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="PRODUCTION" />
+    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words "on" and "off" from audio data recorded on the microphone. The detected keywords are used to control an LED on the board.</description>
+  </demo>
+  <demo name="brd2605b.demo.aiml_soc_blink_siwg917" label="EdgeML - SoC Blink SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Blink SiWG917" />
+    <property key="core.partCompatibility" value=".*" />
+    <property key="core.boardCompatibility" value="brd2605b" />
+    <property key="core.readmeFiles" value="aiml_soc_blink_siwg917/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605b/aiml_soc_blink_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="PRODUCTION" />
+    <description>This application demonstrates a model trained to replicate a sine function. The model is continuously fed with values ranging from 0 to 2pi, and the output of the model is used to control the intensity of an LED.</description>
+  </demo>
+  <demo name="brd2605b.demo.aiml_soc_magic_wand_siwg917" label="EdgeML - SoC Magic Wand SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Magic Wand SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd2605b" />
     <property key="core.readmeFiles" value="aiml_soc_magic_wand_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605b/aiml_soc_magic_wand_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605b/aiml_soc_magic_wand_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application demonstrates a model trained to recognize various hand gestures with an accelerometer. The detected gestures are printed to the serial port.</description>
+    <description>This application demonstrates a model trained to replicate a sine function. The model is continuously fed with values ranging from 0 to 2pi, and the output of the model is used to control the intensity of an LED.</description>
   </demo>
-  <demo name="brd2605b.demo.aiml_soc_model_profiler_siwg917" label="AI/ML - SoC Model Profiler SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Model Profiler SiWG917" />
+  <demo name="brd2605b.demo.aiml_soc_model_profiler_siwg917" label="EdgeML - SoC Model Profiler SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Model Profiler SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd2605b" />
     <property key="core.readmeFiles" value="aiml_soc_model_profiler_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605b/aiml_soc_model_profiler_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605b/aiml_soc_model_profiler_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application profiles a ML model. The ML model is loaded as a byte array tflite model file. Profiling is performed which is generated from a Tensorflow by running one inference with the model.</description>
+    <description>This application profiles a ML model. The ML model is loaded as a byte array which is generated from a Tensorflow tflite model file. Profiling is performed by running one inference with the model.</description>
   </demo>
-  <demo name="brd2605b.demo.aiml_soc_voice_control_light_blink_concurrent_siwg917" label="AI/ML - SoC Voice Control Light Blink Concurrent SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Voice Control Light Blink Concurrent SiWG917" />
+  <demo name="brd2605b.demo.aiml_soc_profiler_firmware_siwg917" label="EdgeML - SoC Profiler Firmware SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Profiler Firmware SiWG917" />
+    <property key="core.partCompatibility" value=".*" />
+    <property key="core.boardCompatibility" value="brd2605b" />
+    <property key="core.readmeFiles" value="aiml_soc_profiler_firmware_siwg917/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605b/aiml_soc_profiler_firmware_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="EXPERIMENTAL" />
+    <description>This application uses to generate firmware for TensorFlow Lite for Microcontrollers to profile tflite model on si91x boards.</description>
+  </demo>
+  <demo name="brd2605b.demo.aiml_soc_voice_control_light_blink_concurrent_siwg917" label="EdgeML - SoC Voice Control Light + Sine Blink concurrent SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light + Sine Blink concurrent SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd2605b" />
     <property key="core.readmeFiles" value="aiml_soc_voice_control_light_blink_concurrent_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605b/aiml_soc_voice_control_light_blink_concurrent_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605b/aiml_soc_voice_control_light_blink_concurrent_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="EXPERIMENTAL" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words on and off from audio data recorded on the microphone. When on is detected, a sine blink model drives the indicator LED for three full cycles, then leaves the LED on. The concurrent variant keeps both the keyword spotting and blink models initialized in RAM.</description>
+    <description>This application uses a keyword spotting model to detect the spoken words "on" and "off" from microphone audio on SiWG917. When "on" is detected, a sine blink model drives the indicator LED with software PWM for three cycles, then leaves the LED on. The concurrent load variant keeps both models initialized in RAM so the blink model is available without swapping model memory.</description>
   </demo>
-  <demo name="brd2605b.demo.aiml_soc_voice_control_light_blink_sequential_siwg917" label="AI/ML - SoC Voice Control Light Blink Sequential SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Voice Control Light Blink Sequential SiWG917" />
+  <demo name="brd2605b.demo.aiml_soc_voice_control_light_blink_sequential_siwg917" label="EdgeML - SoC Voice Control Light + Sine Blink sequential SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light + Sine Blink sequential SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd2605b" />
     <property key="core.readmeFiles" value="aiml_soc_voice_control_light_blink_sequential_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605b/aiml_soc_voice_control_light_blink_sequential_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605b/aiml_soc_voice_control_light_blink_sequential_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="EXPERIMENTAL" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words on and off from audio data recorded on the microphone. When on is detected, a sine blink model drives the indicator LED for three full cycles, then leaves the LED on. The sequential variant keeps only one model initialized in RAM at a time.</description>
+    <description>This application uses a keyword spotting model to detect the spoken words "on" and "off" from microphone audio on SiWG917. When "on" is detected, the firmware sequentially loads a sine blink model to drive the indicator LED with software PWM for three cycles, then returns to keyword spotting while keeping only one model initialized in RAM at a time.</description>
   </demo>
-  <demo name="brd2605b.demo.aiml_soc_voice_control_light_siwg917" label="AI/ML - SoC Voice control light SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Voice control light SiWG917" />
+  <demo name="brd2605b.demo.aiml_soc_voice_control_light_siwg917" label="EdgeML - SoC Voice Control Light SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd2605b" />
     <property key="core.readmeFiles" value="aiml_soc_voice_control_light_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605b/aiml_soc_voice_control_light_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605b/aiml_soc_voice_control_light_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words on and off from audio data recorded on the microphone. The detected keywords are used to control an LED on the board.</description>
+    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words "on" and "off" from audio data recorded on the microphone. The detected keywords are used to control an LED on the board.</description>
   </demo>
-  <demo name="brd2605b.demo.aiml_wifi_soc_led_switch_siwg917_freertos" label="AI/ML - SoC Wi-Fi UDP LED Switch FreeRTOS SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Wi-Fi UDP LED Switch FreeRTOS SiWG917" />
+  <demo name="brd2605b.demo.aiml_wifi_soc_led_switch_siwg917_freertos" label="EdgeML - SoC Wi-Fi UDP LED Switch SiWG917 (FreeRTOS)">
+    <property key="demos.blurb" value="EdgeML - SoC Wi-Fi UDP LED Switch SiWG917 (FreeRTOS)" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd2605b" />
     <property key="core.readmeFiles" value="aiml_wifi_soc_led_switch_siwg917_freertos/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605b/aiml_wifi_soc_led_switch_siwg917_freertos.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605b/aiml_wifi_soc_led_switch_siwg917_freertos.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Beginner" />
     <property key="core.quality" value="EXPERIMENTAL" />
-    <description>This application runs on SiWx917 under FreeRTOS as a Wi-Fi station. It joins an access point, obtains an IPv4 address, listens on a UDP port, and turns the board blue LED on or off when incoming datagram payloads contain the substrings on or off.</description>
+    <description>Wi-Fi station application for SiWx917 under FreeRTOS that joins an access point, listens on a UDP port, and controls the board LED when incoming datagrams contain the substrings on or off.</description>
   </demo>
-  <demo name="brd2605b.demo.aiml_wifi_soc_voice_control_light_siwg917_freertos" label="AI/ML - SoC Wi-Fi Voice Control Light FreeRTOS SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Wi-Fi Voice Control Light FreeRTOS SiWG917" />
+  <demo name="brd2605b.demo.aiml_wifi_soc_voice_control_light_siwg917_freertos" label="EdgeML - SoC Wi-Fi Voice Control Light SiWG917 (FreeRTOS)">
+    <property key="demos.blurb" value="EdgeML - SoC Wi-Fi Voice Control Light SiWG917 (FreeRTOS)" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd2605b" />
     <property key="core.readmeFiles" value="aiml_wifi_soc_voice_control_light_siwg917_freertos/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2605b/aiml_wifi_soc_voice_control_light_siwg917_freertos.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2605b/aiml_wifi_soc_voice_control_light_siwg917_freertos.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Beginner" />
     <property key="core.quality" value="EXPERIMENTAL" />
-    <description>This application uses TensorFlow Lite for Microcontrollers on SiWx917 with Wi-Fi and FreeRTOS to detect the spoken words on and off from audio data recorded on the microphone. The detected keywords are used to control an LED on the board or could be paired with aiml_wifi_soc_led_switch_freertos to control the LED's on that board</description>
+    <description>This application uses TensorFlow Lite for Microcontrollers on SiWx917 with Wi-Fi and FreeRTOS to detect the spoken words "on" and "off" from microphone audio. Detected keywords control an LED on the board and those detections are sent over wifi to a remote device</description>
   </demo>
-  <demo name="brd2608a.demo.aiml_soc_anomaly_detection_efr32" label="AI/ML - SoC Anomaly Detection EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Anomaly Detection EFR32" />
+  <demo name="brd2608a.demo.aiml_soc_anomaly_detection_efr32" label="EdgeML - SoC Anomaly Detection EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Anomaly Detection EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608a" />
     <property key="core.readmeFiles" value="aiml_soc_anomaly_detection_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608a/aiml_soc_anomaly_detection_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608a/aiml_soc_anomaly_detection_efr32.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application demonstrates a model trained to detect anomalies in imu series data. The detected class (anomaly/no anomaly) is printed to the serial port.</description>
+    <description>This application demonstrates a model trained to recognize anomalies in device handling to mimic detecting use-cases such as device tampering. It uses the accelerometer and gyroscope input to detect sudden jerks. The detected output is printed to the serial port.</description>
   </demo>
-  <demo name="brd2608a.demo.aiml_soc_audio_classifier_efr32_micriumos" label="AI/ML - SoC Audio Classifier MicriumOS EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Audio Classifier MicriumOS EFR32" />
+  <demo name="brd2608a.demo.aiml_soc_audio_classifier_efr32_micriumos" label="EdgeML - SoC Audio Classifier MicriumOS EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Audio Classifier MicriumOS EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608a" />
     <property key="core.readmeFiles" value="aiml_soc_audio_classifier_efr32_micriumos/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608a/aiml_soc_audio_classifier_efr32_micriumos.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608a/aiml_soc_audio_classifier_efr32_micriumos.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application uses TensorFlow Lite for Microcontrollers to classify audio data recorded on the microphone in a MicriumOS kernel task. The classification is used to control a LED on the board.</description>
   </demo>
-  <demo name="brd2608a.demo.aiml_soc_blink_efr32" label="AI/ML - SoC Blink EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Blink EFR32" />
+  <demo name="brd2608a.demo.aiml_soc_blink" label="EdgeML - SoC Blink">
+    <property key="demos.blurb" value="EdgeML - SoC Blink" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608a" />
-    <property key="core.readmeFiles" value="aiml_soc_blink_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608a/aiml_soc_blink_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="core.readmeFiles" value="aiml_soc_blink/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608a/aiml_soc_blink.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application demonstrates a model trained to replicate a sine function. The model is continuously fed with values ranging from 0 to 2pi, and the output of the model is used to control the intensity of an LED.</description>
   </demo>
-  <demo name="brd2608a.demo.aiml_soc_data_capture_efr32" label="AI/ML - SoC Data Capture EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Data Capture EFR32" />
+  <demo name="brd2608a.demo.aiml_soc_data_capture_efr32" label="EdgeML - SoC Data Capture EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Data Capture EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608a" />
     <property key="core.readmeFiles" value="aiml_soc_data_capture_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608a/aiml_soc_data_capture_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608a/aiml_soc_data_capture_efr32.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application captures IMU sensor data and logs it to CSV format for machine learning dataset generation.</description>
+    <description>This application captures data through IMU Sensors. The captured data (Accelerometer, Gyrsocope,Orientation) is streamed over the JLINK Stream to be used as a dataset for other data capturing apps.</description>
   </demo>
-  <demo name="brd2608a.demo.aiml_soc_image_classifier_efr32" label="AI/ML - SoC Image Classifier EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Image Classifier EFR32" />
+  <demo name="brd2608a.demo.aiml_soc_image_classifier" label="EdgeML - SoC Image Classifier">
+    <property key="demos.blurb" value="EdgeML - SoC Image Classifier" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608a" />
-    <property key="core.readmeFiles" value="aiml_soc_image_classifier_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608a/aiml_soc_image_classifier_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="core.readmeFiles" value="aiml_soc_image_classifier/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608a/aiml_soc_image_classifier.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to classify Hand gestures captured on camera images in a MicriumOS kernel task. The classification is used to control a LED on the board.</description>
+    <description>This application uses TensorFlow Lite for Microcontrollers to classify image captured on the camera. The classification results are displayed in VCOM serial port. Image data streamed over JLink using image feature generation component.</description>
   </demo>
-  <demo name="brd2608a.demo.aiml_soc_magic_wand_efr32" label="AI/ML - SoC Magic Wand EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Magic Wand EFR32" />
+  <demo name="brd2608a.demo.aiml_soc_magic_wand_efr32" label="EdgeML - SoC Magic Wand EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Magic Wand EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608a" />
     <property key="core.readmeFiles" value="aiml_soc_magic_wand_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608a/aiml_soc_magic_wand_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608a/aiml_soc_magic_wand_efr32.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application demonstrates a model trained to recognize various hand gestures with an accelerometer. The detected gestures are printed to the serial port.</description>
   </demo>
-  <demo name="brd2608a.demo.aiml_soc_model_profiler_efr32" label="AI/ML - SoC Model Profiler EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Model Profiler EFR32" />
+  <demo name="brd2608a.demo.aiml_soc_model_profiler" label="EdgeML - SoC Model Profiler">
+    <property key="demos.blurb" value="EdgeML - SoC Model Profiler" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608a" />
-    <property key="core.readmeFiles" value="aiml_soc_model_profiler_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608a/aiml_soc_model_profiler_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="core.readmeFiles" value="aiml_soc_model_profiler/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608a/aiml_soc_model_profiler.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application profiles a ML model. The ML model is loaded as a byte array which is generated from a Tensorflow tflite model file. Profiling is performed by running one inference with the model.</description>
   </demo>
-  <demo name="brd2608a.demo.aiml_soc_profiler_firmware_efr32" label="AI/ML - SoC Profiler Firmware EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Profiler Firmware EFR32" />
+  <demo name="brd2608a.demo.aiml_soc_profiler_firmware" label="EdgeML - SoC Profiler Firmware">
+    <property key="demos.blurb" value="EdgeML - SoC Profiler Firmware" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608a" />
-    <property key="core.readmeFiles" value="aiml_soc_profiler_firmware_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608a/aiml_soc_profiler_firmware_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="core.readmeFiles" value="aiml_soc_profiler_firmware/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608a/aiml_soc_profiler_firmware.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application uses TensorFlow Lite for Microcontrollers together with the ml_profiler component to profile machine learning models on EFR Series 2 boards.</description>
+    <description>Firmware for TensorFlow Lite for Microcontrollers plus the ML profiler on EFR32 and SiWG301/SiMG301. The default flatbuffer is compiled for the selected board by the ml_compiler.</description>
   </demo>
-  <demo name="brd2608a.demo.aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos" label="AI/ML - SoC Voice Control Light Blink Concurrent EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Voice Control Light Blink Concurrent EFR32" />
+  <demo name="brd2608a.demo.aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos" label="EdgeML - SoC Voice Control Light + Sine Blink concurrent MicriumOS EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light + Sine Blink concurrent MicriumOS EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608a" />
     <property key="core.readmeFiles" value="aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608a/aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608a/aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="EXPERIMENTAL" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words 'on' and 'off' from audio data recorded on the microphone in a MicriumOS kernel task. When 'on' is detected, a sine blink model drives LED0 with PWM for three full cycles, then leaves the LED on. The concurrent variant keeps both the keyword spotting and blink models initialized in RAM.</description>
+    <description>This application uses a keyword spotting model to detect the spoken words "on" and "off" from microphone audio in a MicriumOS kernel task. When "on" is detected, a sine blink model drives LED0 with PWM for three cycles, then leaves the LED on. The concurrent load variant keeps both models initialized in RAM so the blink model is available without swapping model memory.</description>
   </demo>
-  <demo name="brd2608a.demo.aiml_soc_voice_control_light_blink_sequential_efr32_micriumos" label="AI/ML - SoC Voice Control Light Blink Sequential EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Voice Control Light Blink Sequential EFR32" />
+  <demo name="brd2608a.demo.aiml_soc_voice_control_light_blink_sequential_efr32_micriumos" label="EdgeML - SoC Voice Control Light + Sine Blink sequential MicriumOS EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light + Sine Blink sequential MicriumOS EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608a" />
     <property key="core.readmeFiles" value="aiml_soc_voice_control_light_blink_sequential_efr32_micriumos/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608a/aiml_soc_voice_control_light_blink_sequential_efr32_micriumos.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608a/aiml_soc_voice_control_light_blink_sequential_efr32_micriumos.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="EXPERIMENTAL" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words 'on' and 'off' from audio data recorded on the microphone in a MicriumOS kernel task. When 'on' is detected, a sine blink model drives LED0 with PWM for three full cycles, then leaves the LED on. The sequential variant keeps only one model initialized in RAM at a time.</description>
+    <description>This application uses a keyword spotting model to detect the spoken words "on" and "off" from microphone audio in a MicriumOS kernel task. When "on" is detected, the firmware sequentially loads a sine blink model to drive LED0 with PWM for three cycles, then returns to keyword spotting while keeping only one model initialized in RAM at a time.</description>
   </demo>
-  <demo name="brd2608a.demo.aiml_soc_voice_control_light_efr32_micriumos" label="AI/ML - SoC Voice Control Light EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Voice Control Light EFR32" />
+  <demo name="brd2608a.demo.aiml_soc_voice_control_light_efr32_micriumos" label="EdgeML - SoC Voice Control Light MicriumOS EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light MicriumOS EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608a" />
     <property key="core.readmeFiles" value="aiml_soc_voice_control_light_efr32_micriumos/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608a/aiml_soc_voice_control_light_efr32_micriumos.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608a/aiml_soc_voice_control_light_efr32_micriumos.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words 'on' and 'off' from audio data recorded on the microphone in a MicriumOS kernel task. The detected keywords are used to control an LED on the board.</description>
+    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words "on" and "off" from audio data recorded on the microphone in a MicriumOS kernel task. The detected keywords are used to control an LED on the board.</description>
   </demo>
-  <demo name="brd2608a.demo.aiml_zigbee_soc_z3_switch_with_voice_efr32" label="AI/ML - SoC Zigbee 3.0 Switch with Voice EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Zigbee 3.0 Switch with Voice EFR32" />
+  <demo name="brd2608a.demo.aiml_zigbee_soc_z3_switch_with_voice_efr32" label="EdgeML - Zigbee SoC Z3 Switch With Voice EFR32">
+    <property key="demos.blurb" value="EdgeML - Zigbee SoC Z3 Switch With Voice EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608a" />
     <property key="core.readmeFiles" value="aiml_zigbee_soc_z3_switch_with_voice_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608a/aiml_zigbee_soc_z3_switch_with_voice_efr32.s37" />
-    <property key="filters" value="Wireless\ Technology|Zigbee Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608a/aiml_zigbee_soc_z3_switch_with_voice_efr32.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC Project\ Difficulty|Advanced Wireless\ Technology|Zigbee" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>Zigbee 3.0 Switch with Voice sample.</description>
+    <description>Zigbee 3.0 Switch with Voice sample. Uses the Silicon Labs ML compiler(TensorFlow Lite Micro + MVP) for keyword spotting.</description>
   </demo>
-  <demo name="brd2608b.demo.aiml_soc_anomaly_detection_efr32" label="AI/ML - SoC Anomaly Detection EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Anomaly Detection EFR32" />
+  <demo name="brd2608b.demo.aiml_soc_anomaly_detection_efr32" label="EdgeML - SoC Anomaly Detection EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Anomaly Detection EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608b" />
     <property key="core.readmeFiles" value="aiml_soc_anomaly_detection_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608b/aiml_soc_anomaly_detection_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608b/aiml_soc_anomaly_detection_efr32.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application demonstrates a model trained to detect anomalies in imu series data. The detected class (anomaly/no anomaly) is printed to the serial port.</description>
+    <description>This application demonstrates a model trained to recognize anomalies in device handling to mimic detecting use-cases such as device tampering. It uses the accelerometer and gyroscope input to detect sudden jerks. The detected output is printed to the serial port.</description>
   </demo>
-  <demo name="brd2608b.demo.aiml_soc_audio_classifier_efr32_micriumos" label="AI/ML - SoC Audio Classifier MicriumOS EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Audio Classifier MicriumOS EFR32" />
+  <demo name="brd2608b.demo.aiml_soc_audio_classifier_efr32_micriumos" label="EdgeML - SoC Audio Classifier MicriumOS EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Audio Classifier MicriumOS EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608b" />
     <property key="core.readmeFiles" value="aiml_soc_audio_classifier_efr32_micriumos/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608b/aiml_soc_audio_classifier_efr32_micriumos.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608b/aiml_soc_audio_classifier_efr32_micriumos.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application uses TensorFlow Lite for Microcontrollers to classify audio data recorded on the microphone in a MicriumOS kernel task. The classification is used to control a LED on the board.</description>
   </demo>
-  <demo name="brd2608b.demo.aiml_soc_blink_efr32" label="AI/ML - SoC Blink EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Blink EFR32" />
+  <demo name="brd2608b.demo.aiml_soc_blink" label="EdgeML - SoC Blink">
+    <property key="demos.blurb" value="EdgeML - SoC Blink" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608b" />
-    <property key="core.readmeFiles" value="aiml_soc_blink_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608b/aiml_soc_blink_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="core.readmeFiles" value="aiml_soc_blink/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608b/aiml_soc_blink.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application demonstrates a model trained to replicate a sine function. The model is continuously fed with values ranging from 0 to 2pi, and the output of the model is used to control the intensity of an LED.</description>
   </demo>
-  <demo name="brd2608b.demo.aiml_soc_data_capture_efr32" label="AI/ML - SoC Data Capture EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Data Capture EFR32" />
+  <demo name="brd2608b.demo.aiml_soc_data_capture_efr32" label="EdgeML - SoC Data Capture EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Data Capture EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608b" />
     <property key="core.readmeFiles" value="aiml_soc_data_capture_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608b/aiml_soc_data_capture_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608b/aiml_soc_data_capture_efr32.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application captures IMU sensor data and logs it to CSV format for machine learning dataset generation.</description>
+    <description>This application captures data through IMU Sensors. The captured data (Accelerometer, Gyrsocope,Orientation) is streamed over the JLINK Stream to be used as a dataset for other data capturing apps.</description>
   </demo>
-  <demo name="brd2608b.demo.aiml_soc_image_classifier_efr32" label="AI/ML - SoC Image Classifier EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Image Classifier EFR32" />
+  <demo name="brd2608b.demo.aiml_soc_image_classifier" label="EdgeML - SoC Image Classifier">
+    <property key="demos.blurb" value="EdgeML - SoC Image Classifier" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608b" />
-    <property key="core.readmeFiles" value="aiml_soc_image_classifier_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608b/aiml_soc_image_classifier_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="core.readmeFiles" value="aiml_soc_image_classifier/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608b/aiml_soc_image_classifier.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to classify Hand gestures captured on camera images in a MicriumOS kernel task. The classification is used to control a LED on the board.</description>
+    <description>This application uses TensorFlow Lite for Microcontrollers to classify image captured on the camera. The classification results are displayed in VCOM serial port. Image data streamed over JLink using image feature generation component.</description>
   </demo>
-  <demo name="brd2608b.demo.aiml_soc_magic_wand_efr32" label="AI/ML - SoC Magic Wand EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Magic Wand EFR32" />
+  <demo name="brd2608b.demo.aiml_soc_magic_wand_efr32" label="EdgeML - SoC Magic Wand EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Magic Wand EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608b" />
     <property key="core.readmeFiles" value="aiml_soc_magic_wand_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608b/aiml_soc_magic_wand_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608b/aiml_soc_magic_wand_efr32.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application demonstrates a model trained to recognize various hand gestures with an accelerometer. The detected gestures are printed to the serial port.</description>
   </demo>
-  <demo name="brd2608b.demo.aiml_soc_model_profiler_efr32" label="AI/ML - SoC Model Profiler EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Model Profiler EFR32" />
+  <demo name="brd2608b.demo.aiml_soc_model_profiler" label="EdgeML - SoC Model Profiler">
+    <property key="demos.blurb" value="EdgeML - SoC Model Profiler" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608b" />
-    <property key="core.readmeFiles" value="aiml_soc_model_profiler_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608b/aiml_soc_model_profiler_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="core.readmeFiles" value="aiml_soc_model_profiler/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608b/aiml_soc_model_profiler.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application profiles a ML model. The ML model is loaded as a byte array which is generated from a Tensorflow tflite model file. Profiling is performed by running one inference with the model.</description>
   </demo>
-  <demo name="brd2608b.demo.aiml_soc_profiler_firmware_efr32" label="AI/ML - SoC Profiler Firmware EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Profiler Firmware EFR32" />
+  <demo name="brd2608b.demo.aiml_soc_profiler_firmware" label="EdgeML - SoC Profiler Firmware">
+    <property key="demos.blurb" value="EdgeML - SoC Profiler Firmware" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608b" />
-    <property key="core.readmeFiles" value="aiml_soc_profiler_firmware_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608b/aiml_soc_profiler_firmware_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="core.readmeFiles" value="aiml_soc_profiler_firmware/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608b/aiml_soc_profiler_firmware.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application uses TensorFlow Lite for Microcontrollers together with the ml_profiler component to profile machine learning models on EFR Series 2 boards.</description>
+    <description>Firmware for TensorFlow Lite for Microcontrollers plus the ML profiler on EFR32 and SiWG301/SiMG301. The default flatbuffer is compiled for the selected board by the ml_compiler.</description>
   </demo>
-  <demo name="brd2608b.demo.aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos" label="AI/ML - SoC Voice Control Light Blink Concurrent EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Voice Control Light Blink Concurrent EFR32" />
+  <demo name="brd2608b.demo.aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos" label="EdgeML - SoC Voice Control Light + Sine Blink concurrent MicriumOS EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light + Sine Blink concurrent MicriumOS EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608b" />
     <property key="core.readmeFiles" value="aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608b/aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608b/aiml_soc_voice_control_light_blink_concurrent_efr32_micriumos.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="EXPERIMENTAL" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words 'on' and 'off' from audio data recorded on the microphone in a MicriumOS kernel task. When 'on' is detected, a sine blink model drives LED0 with PWM for three full cycles, then leaves the LED on. The concurrent variant keeps both the keyword spotting and blink models initialized in RAM.</description>
+    <description>This application uses a keyword spotting model to detect the spoken words "on" and "off" from microphone audio in a MicriumOS kernel task. When "on" is detected, a sine blink model drives LED0 with PWM for three cycles, then leaves the LED on. The concurrent load variant keeps both models initialized in RAM so the blink model is available without swapping model memory.</description>
   </demo>
-  <demo name="brd2608b.demo.aiml_soc_voice_control_light_blink_sequential_efr32_micriumos" label="AI/ML - SoC Voice Control Light Blink Sequential EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Voice Control Light Blink Sequential EFR32" />
+  <demo name="brd2608b.demo.aiml_soc_voice_control_light_blink_sequential_efr32_micriumos" label="EdgeML - SoC Voice Control Light + Sine Blink sequential MicriumOS EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light + Sine Blink sequential MicriumOS EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608b" />
     <property key="core.readmeFiles" value="aiml_soc_voice_control_light_blink_sequential_efr32_micriumos/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608b/aiml_soc_voice_control_light_blink_sequential_efr32_micriumos.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608b/aiml_soc_voice_control_light_blink_sequential_efr32_micriumos.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="EXPERIMENTAL" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words 'on' and 'off' from audio data recorded on the microphone in a MicriumOS kernel task. When 'on' is detected, a sine blink model drives LED0 with PWM for three full cycles, then leaves the LED on. The sequential variant keeps only one model initialized in RAM at a time.</description>
+    <description>This application uses a keyword spotting model to detect the spoken words "on" and "off" from microphone audio in a MicriumOS kernel task. When "on" is detected, the firmware sequentially loads a sine blink model to drive LED0 with PWM for three cycles, then returns to keyword spotting while keeping only one model initialized in RAM at a time.</description>
   </demo>
-  <demo name="brd2608b.demo.aiml_soc_voice_control_light_efr32_micriumos" label="AI/ML - SoC Voice Control Light EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Voice Control Light EFR32" />
+  <demo name="brd2608b.demo.aiml_soc_voice_control_light_efr32_micriumos" label="EdgeML - SoC Voice Control Light MicriumOS EFR32">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light MicriumOS EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608b" />
     <property key="core.readmeFiles" value="aiml_soc_voice_control_light_efr32_micriumos/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608b/aiml_soc_voice_control_light_efr32_micriumos.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608b/aiml_soc_voice_control_light_efr32_micriumos.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words 'on' and 'off' from audio data recorded on the microphone in a MicriumOS kernel task. The detected keywords are used to control an LED on the board.</description>
+    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words "on" and "off" from audio data recorded on the microphone in a MicriumOS kernel task. The detected keywords are used to control an LED on the board.</description>
   </demo>
-  <demo name="brd2608b.demo.aiml_zigbee_soc_z3_switch_with_voice_efr32" label="AI/ML - SoC Zigbee 3.0 Switch with Voice EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Zigbee 3.0 Switch with Voice EFR32" />
+  <demo name="brd2608b.demo.aiml_zigbee_soc_z3_switch_with_voice_efr32" label="EdgeML - Zigbee SoC Z3 Switch With Voice EFR32">
+    <property key="demos.blurb" value="EdgeML - Zigbee SoC Z3 Switch With Voice EFR32" />
     <property key="core.partCompatibility" value=".*ef.32.g26.*" />
     <property key="core.boardCompatibility" value="brd2608b" />
     <property key="core.readmeFiles" value="aiml_zigbee_soc_z3_switch_with_voice_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2608b/aiml_zigbee_soc_z3_switch_with_voice_efr32.s37" />
-    <property key="filters" value="Wireless\ Technology|Zigbee Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2608b/aiml_zigbee_soc_z3_switch_with_voice_efr32.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC Project\ Difficulty|Advanced Wireless\ Technology|Zigbee" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>Zigbee 3.0 Switch with Voice sample.</description>
+    <description>Zigbee 3.0 Switch with Voice sample. Uses the Silicon Labs ML compiler(TensorFlow Lite Micro + MVP) for keyword spotting.</description>
   </demo>
-  <demo name="brd2705a.demo.aiml_soc_blink_efr32" label="AI/ML - SoC Blink EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Blink EFR32" />
+  <demo name="brd2705a.demo.aiml_soc_blink" label="EdgeML - SoC Blink">
+    <property key="demos.blurb" value="EdgeML - SoC Blink" />
     <property key="core.partCompatibility" value=".*ef.32.g28.*" />
     <property key="core.boardCompatibility" value="brd2705a" />
-    <property key="core.readmeFiles" value="aiml_soc_blink_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2705a/aiml_soc_blink_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="core.readmeFiles" value="aiml_soc_blink/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2705a/aiml_soc_blink.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application demonstrates a model trained to replicate a sine function. The model is continuously fed with values ranging from 0 to 2pi, and the output of the model is used to control the intensity of an LED.</description>
   </demo>
-  <demo name="brd2705a.demo.aiml_soc_model_profiler_efr32" label="AI/ML - SoC Model Profiler EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Model Profiler EFR32" />
+  <demo name="brd2705a.demo.aiml_soc_model_profiler" label="EdgeML - SoC Model Profiler">
+    <property key="demos.blurb" value="EdgeML - SoC Model Profiler" />
     <property key="core.partCompatibility" value=".*ef.32.g28.*" />
     <property key="core.boardCompatibility" value="brd2705a" />
-    <property key="core.readmeFiles" value="aiml_soc_model_profiler_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd2705a/aiml_soc_model_profiler_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="core.readmeFiles" value="aiml_soc_model_profiler/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2705a/aiml_soc_model_profiler.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application profiles a ML model. The ML model is loaded as a byte array which is generated from a Tensorflow tflite model file. Profiling is performed by running one inference with the model.</description>
   </demo>
-  <demo name="brd4186c.demo.aiml_soc_blink_efr32" label="AI/ML - SoC Blink EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Blink EFR32" />
-    <property key="core.partCompatibility" value=".*ef.32.g2[468].*" />
-    <property key="core.boardCompatibility" value="brd4186c" />
-    <property key="core.readmeFiles" value="aiml_soc_blink_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd4186c/aiml_soc_blink_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+  <demo name="brd2719a.demo.aiml_soc_blink" label="EdgeML - SoC Blink">
+    <property key="demos.blurb" value="EdgeML - SoC Blink" />
+    <property key="core.partCompatibility" value=".*simg301.*" />
+    <property key="core.boardCompatibility" value="brd2719a" />
+    <property key="core.readmeFiles" value="aiml_soc_blink/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2719a/aiml_soc_blink.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application demonstrates a model trained to replicate a sine function. The model is continuously fed with values ranging from 0 to 2pi, and the output of the model is used to control the intensity of an LED.</description>
   </demo>
-  <demo name="brd4186c.demo.aiml_soc_model_profiler_efr32" label="AI/ML - SoC Model Profiler EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Model Profiler EFR32" />
-    <property key="core.partCompatibility" value=".*ef.32.g2[468].*" />
-    <property key="core.boardCompatibility" value="brd4186c" />
-    <property key="core.readmeFiles" value="aiml_soc_model_profiler_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd4186c/aiml_soc_model_profiler_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+  <demo name="brd2719a.demo.aiml_soc_image_classifier" label="EdgeML - SoC Image Classifier">
+    <property key="demos.blurb" value="EdgeML - SoC Image Classifier" />
+    <property key="core.partCompatibility" value=".*simg301.*" />
+    <property key="core.boardCompatibility" value="brd2719a" />
+    <property key="core.readmeFiles" value="aiml_soc_image_classifier/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2719a/aiml_soc_image_classifier.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="PRODUCTION" />
+    <description>This application uses TensorFlow Lite for Microcontrollers to classify image captured on the camera. The classification results are displayed in VCOM serial port. Image data streamed over JLink using image feature generation component.</description>
+  </demo>
+  <demo name="brd2719a.demo.aiml_soc_model_profiler" label="EdgeML - SoC Model Profiler">
+    <property key="demos.blurb" value="EdgeML - SoC Model Profiler" />
+    <property key="core.partCompatibility" value=".*simg301.*" />
+    <property key="core.boardCompatibility" value="brd2719a" />
+    <property key="core.readmeFiles" value="aiml_soc_model_profiler/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2719a/aiml_soc_model_profiler.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application profiles a ML model. The ML model is loaded as a byte array which is generated from a Tensorflow tflite model file. Profiling is performed by running one inference with the model.</description>
   </demo>
-  <demo name="brd4187c.demo.aiml_soc_blink_efr32" label="AI/ML - SoC Blink EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Blink EFR32" />
-    <property key="core.partCompatibility" value=".*ef.32.g2[468].*" />
-    <property key="core.boardCompatibility" value="brd4187c" />
-    <property key="core.readmeFiles" value="aiml_soc_blink_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd4187c/aiml_soc_blink_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+  <demo name="brd2719a.demo.aiml_soc_profiler_firmware" label="EdgeML - SoC Profiler Firmware">
+    <property key="demos.blurb" value="EdgeML - SoC Profiler Firmware" />
+    <property key="core.partCompatibility" value=".*simg301.*" />
+    <property key="core.boardCompatibility" value="brd2719a" />
+    <property key="core.readmeFiles" value="aiml_soc_profiler_firmware/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd2719a/aiml_soc_profiler_firmware.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="PRODUCTION" />
+    <description>Firmware for TensorFlow Lite for Microcontrollers plus the ML profiler on EFR32 and SiWG301/SiMG301. The default flatbuffer is compiled for the selected board by the ml_compiler.</description>
+  </demo>
+  <demo name="brd4186c.demo.aiml_soc_blink" label="EdgeML - SoC Blink">
+    <property key="demos.blurb" value="EdgeML - SoC Blink" />
+    <property key="core.partCompatibility" value=".*ef.32.g24.*" />
+    <property key="core.boardCompatibility" value="brd4186c" />
+    <property key="core.readmeFiles" value="aiml_soc_blink/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4186c/aiml_soc_blink.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application demonstrates a model trained to replicate a sine function. The model is continuously fed with values ranging from 0 to 2pi, and the output of the model is used to control the intensity of an LED.</description>
   </demo>
-  <demo name="brd4187c.demo.aiml_soc_model_profiler_efr32" label="AI/ML - SoC Model Profiler EFR32">
-    <property key="demos.blurb" value="AI/ML - SoC Model Profiler EFR32" />
-    <property key="core.partCompatibility" value=".*ef.32.g2[468].*" />
-    <property key="core.boardCompatibility" value="brd4187c" />
-    <property key="core.readmeFiles" value="aiml_soc_model_profiler_efr32/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd4187c/aiml_soc_model_profiler_efr32.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+  <demo name="brd4186c.demo.aiml_soc_model_profiler" label="EdgeML - SoC Model Profiler">
+    <property key="demos.blurb" value="EdgeML - SoC Model Profiler" />
+    <property key="core.partCompatibility" value=".*ef.32.g24.*" />
+    <property key="core.boardCompatibility" value="brd4186c" />
+    <property key="core.readmeFiles" value="aiml_soc_model_profiler/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4186c/aiml_soc_model_profiler.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application profiles a ML model. The ML model is loaded as a byte array which is generated from a Tensorflow tflite model file. Profiling is performed by running one inference with the model.</description>
   </demo>
-  <demo name="brd4338a.demo.aiml_soc_audio_classifier_siwg917" label="AI/ML - SoC Audio Classifier SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Audio Classifier SiWG917" />
+  <demo name="brd4187c.demo.aiml_soc_blink" label="EdgeML - SoC Blink">
+    <property key="demos.blurb" value="EdgeML - SoC Blink" />
+    <property key="core.partCompatibility" value=".*ef.32.g24.*" />
+    <property key="core.boardCompatibility" value="brd4187c" />
+    <property key="core.readmeFiles" value="aiml_soc_blink/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4187c/aiml_soc_blink.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="PRODUCTION" />
+    <description>This application demonstrates a model trained to replicate a sine function. The model is continuously fed with values ranging from 0 to 2pi, and the output of the model is used to control the intensity of an LED.</description>
+  </demo>
+  <demo name="brd4187c.demo.aiml_soc_model_profiler" label="EdgeML - SoC Model Profiler">
+    <property key="demos.blurb" value="EdgeML - SoC Model Profiler" />
+    <property key="core.partCompatibility" value=".*ef.32.g24.*" />
+    <property key="core.boardCompatibility" value="brd4187c" />
+    <property key="core.readmeFiles" value="aiml_soc_model_profiler/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4187c/aiml_soc_model_profiler.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="PRODUCTION" />
+    <description>This application profiles a ML model. The ML model is loaded as a byte array which is generated from a Tensorflow tflite model file. Profiling is performed by running one inference with the model.</description>
+  </demo>
+  <demo name="brd4338a.demo.aiml_soc_audio_classifier_siwg917" label="EdgeML - SoC Audio Classifier SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Audio Classifier SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd4338a" />
     <property key="core.readmeFiles" value="aiml_soc_audio_classifier_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd4338a/aiml_soc_audio_classifier_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4338a/aiml_soc_audio_classifier_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to classify audio data recorded on the microphone. The classification is used to control a LED on the board.</description>
+    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words "on" and "off" from audio data recorded on the microphone. The detected keywords are used to control an LED on the board.</description>
   </demo>
-  <demo name="brd4338a.demo.aiml_soc_blink_siwg917" label="AI/ML - SoC Blink SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Blink SiWG917" />
+  <demo name="brd4338a.demo.aiml_soc_blink_siwg917" label="EdgeML - SoC Blink SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Blink SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd4338a" />
     <property key="core.readmeFiles" value="aiml_soc_blink_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd4338a/aiml_soc_blink_siwg917.s37" />
-    <property key="filters" value="Device Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4338a/aiml_soc_blink_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
     <description>This application demonstrates a model trained to replicate a sine function. The model is continuously fed with values ranging from 0 to 2pi, and the output of the model is used to control the intensity of an LED.</description>
   </demo>
-  <demo name="brd4338a.demo.aiml_soc_model_profiler_siwg917" label="AI/ML - SoC Model Profiler SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Model Profiler SiWG917" />
+  <demo name="brd4338a.demo.aiml_soc_model_profiler_siwg917" label="EdgeML - SoC Model Profiler SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Model Profiler SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd4338a" />
     <property key="core.readmeFiles" value="aiml_soc_model_profiler_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd4338a/aiml_soc_model_profiler_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4338a/aiml_soc_model_profiler_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application profiles a ML model. The ML model is loaded as a byte array tflite model file. Profiling is performed which is generated from a Tensorflow by running one inference with the model.</description>
+    <description>This application profiles a ML model. The ML model is loaded as a byte array which is generated from a Tensorflow tflite model file. Profiling is performed by running one inference with the model.</description>
   </demo>
-  <demo name="brd4338a.demo.aiml_soc_voice_control_light_blink_concurrent_siwg917" label="AI/ML - SoC Voice Control Light Blink Concurrent SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Voice Control Light Blink Concurrent SiWG917" />
+  <demo name="brd4338a.demo.aiml_soc_profiler_firmware_siwg917" label="EdgeML - SoC Profiler Firmware SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Profiler Firmware SiWG917" />
+    <property key="core.partCompatibility" value=".*" />
+    <property key="core.boardCompatibility" value="brd4338a" />
+    <property key="core.readmeFiles" value="aiml_soc_profiler_firmware_siwg917/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4338a/aiml_soc_profiler_firmware_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="EXPERIMENTAL" />
+    <description>This application uses to generate firmware for TensorFlow Lite for Microcontrollers to profile tflite model on si91x boards.</description>
+  </demo>
+  <demo name="brd4338a.demo.aiml_soc_voice_control_light_blink_concurrent_siwg917" label="EdgeML - SoC Voice Control Light + Sine Blink concurrent SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light + Sine Blink concurrent SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd4338a" />
     <property key="core.readmeFiles" value="aiml_soc_voice_control_light_blink_concurrent_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd4338a/aiml_soc_voice_control_light_blink_concurrent_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4338a/aiml_soc_voice_control_light_blink_concurrent_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="EXPERIMENTAL" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words on and off from audio data recorded on the microphone. When on is detected, a sine blink model drives the indicator LED for three full cycles, then leaves the LED on. The concurrent variant keeps both the keyword spotting and blink models initialized in RAM.</description>
+    <description>This application uses a keyword spotting model to detect the spoken words "on" and "off" from microphone audio on SiWG917. When "on" is detected, a sine blink model drives the indicator LED with software PWM for three cycles, then leaves the LED on. The concurrent load variant keeps both models initialized in RAM so the blink model is available without swapping model memory.</description>
   </demo>
-  <demo name="brd4338a.demo.aiml_soc_voice_control_light_blink_sequential_siwg917" label="AI/ML - SoC Voice Control Light Blink Sequential SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Voice Control Light Blink Sequential SiWG917" />
+  <demo name="brd4338a.demo.aiml_soc_voice_control_light_blink_sequential_siwg917" label="EdgeML - SoC Voice Control Light + Sine Blink sequential SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light + Sine Blink sequential SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd4338a" />
     <property key="core.readmeFiles" value="aiml_soc_voice_control_light_blink_sequential_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd4338a/aiml_soc_voice_control_light_blink_sequential_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4338a/aiml_soc_voice_control_light_blink_sequential_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="EXPERIMENTAL" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words on and off from audio data recorded on the microphone. When on is detected, a sine blink model drives the indicator LED for three full cycles, then leaves the LED on. The sequential variant keeps only one model initialized in RAM at a time.</description>
+    <description>This application uses a keyword spotting model to detect the spoken words "on" and "off" from microphone audio on SiWG917. When "on" is detected, the firmware sequentially loads a sine blink model to drive the indicator LED with software PWM for three cycles, then returns to keyword spotting while keeping only one model initialized in RAM at a time.</description>
   </demo>
-  <demo name="brd4338a.demo.aiml_soc_voice_control_light_siwg917" label="AI/ML - SoC Voice control light SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Voice control light SiWG917" />
+  <demo name="brd4338a.demo.aiml_soc_voice_control_light_siwg917" label="EdgeML - SoC Voice Control Light SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Voice Control Light SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd4338a" />
     <property key="core.readmeFiles" value="aiml_soc_voice_control_light_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd4338a/aiml_soc_voice_control_light_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4338a/aiml_soc_voice_control_light_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words on and off from audio data recorded on the microphone. The detected keywords are used to control an LED on the board.</description>
+    <description>This application uses TensorFlow Lite for Microcontrollers to detect the spoken words "on" and "off" from audio data recorded on the microphone. The detected keywords are used to control an LED on the board.</description>
   </demo>
-  <demo name="brd4339b.demo.aiml_soc_model_profiler_siwg917" label="AI/ML - SoC Model Profiler SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Model Profiler SiWG917" />
+  <demo name="brd4339b.demo.aiml_soc_model_profiler_siwg917" label="EdgeML - SoC Model Profiler SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Model Profiler SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd4339b" />
     <property key="core.readmeFiles" value="aiml_soc_model_profiler_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd4339b/aiml_soc_model_profiler_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4339b/aiml_soc_model_profiler_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application profiles a ML model. The ML model is loaded as a byte array tflite model file. Profiling is performed which is generated from a Tensorflow by running one inference with the model.</description>
+    <description>This application profiles a ML model. The ML model is loaded as a byte array which is generated from a Tensorflow tflite model file. Profiling is performed by running one inference with the model.</description>
   </demo>
-  <demo name="brd4340b.demo.aiml_soc_model_profiler_siwg917" label="AI/ML - SoC Model Profiler SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Model Profiler SiWG917" />
+  <demo name="brd4339b.demo.aiml_soc_profiler_firmware_siwg917" label="EdgeML - SoC Profiler Firmware SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Profiler Firmware SiWG917" />
+    <property key="core.partCompatibility" value=".*" />
+    <property key="core.boardCompatibility" value="brd4339b" />
+    <property key="core.readmeFiles" value="aiml_soc_profiler_firmware_siwg917/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4339b/aiml_soc_profiler_firmware_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="EXPERIMENTAL" />
+    <description>This application uses to generate firmware for TensorFlow Lite for Microcontrollers to profile tflite model on si91x boards.</description>
+  </demo>
+  <demo name="brd4340b.demo.aiml_soc_model_profiler_siwg917" label="EdgeML - SoC Model Profiler SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Model Profiler SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd4340b" />
     <property key="core.readmeFiles" value="aiml_soc_model_profiler_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd4340b/aiml_soc_model_profiler_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4340b/aiml_soc_model_profiler_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application profiles a ML model. The ML model is loaded as a byte array tflite model file. Profiling is performed which is generated from a Tensorflow by running one inference with the model.</description>
+    <description>This application profiles a ML model. The ML model is loaded as a byte array which is generated from a Tensorflow tflite model file. Profiling is performed by running one inference with the model.</description>
   </demo>
-  <demo name="brd4342a.demo.aiml_soc_model_profiler_siwg917" label="AI/ML - SoC Model Profiler SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Model Profiler SiWG917" />
+  <demo name="brd4340b.demo.aiml_soc_profiler_firmware_siwg917" label="EdgeML - SoC Profiler Firmware SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Profiler Firmware SiWG917" />
+    <property key="core.partCompatibility" value=".*" />
+    <property key="core.boardCompatibility" value="brd4340b" />
+    <property key="core.readmeFiles" value="aiml_soc_profiler_firmware_siwg917/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4340b/aiml_soc_profiler_firmware_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="EXPERIMENTAL" />
+    <description>This application uses to generate firmware for TensorFlow Lite for Microcontrollers to profile tflite model on si91x boards.</description>
+  </demo>
+  <demo name="brd4342a.demo.aiml_soc_model_profiler_siwg917" label="EdgeML - SoC Model Profiler SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Model Profiler SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd4342a" />
     <property key="core.readmeFiles" value="aiml_soc_model_profiler_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd4342a/aiml_soc_model_profiler_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4342a/aiml_soc_model_profiler_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application profiles a ML model. The ML model is loaded as a byte array tflite model file. Profiling is performed which is generated from a Tensorflow by running one inference with the model.</description>
+    <description>This application profiles a ML model. The ML model is loaded as a byte array which is generated from a Tensorflow tflite model file. Profiling is performed by running one inference with the model.</description>
   </demo>
-  <demo name="brd4343a.demo.aiml_soc_model_profiler_siwg917" label="AI/ML - SoC Model Profiler SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Model Profiler SiWG917" />
+  <demo name="brd4342a.demo.aiml_soc_profiler_firmware_siwg917" label="EdgeML - SoC Profiler Firmware SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Profiler Firmware SiWG917" />
+    <property key="core.partCompatibility" value=".*" />
+    <property key="core.boardCompatibility" value="brd4342a" />
+    <property key="core.readmeFiles" value="aiml_soc_profiler_firmware_siwg917/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4342a/aiml_soc_profiler_firmware_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="EXPERIMENTAL" />
+    <description>This application uses to generate firmware for TensorFlow Lite for Microcontrollers to profile tflite model on si91x boards.</description>
+  </demo>
+  <demo name="brd4343a.demo.aiml_soc_model_profiler_siwg917" label="EdgeML - SoC Model Profiler SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Model Profiler SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd4343a" />
     <property key="core.readmeFiles" value="aiml_soc_model_profiler_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd4343a/aiml_soc_model_profiler_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4343a/aiml_soc_model_profiler_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application profiles a ML model. The ML model is loaded as a byte array tflite model file. Profiling is performed which is generated from a Tensorflow by running one inference with the model.</description>
+    <description>This application profiles a ML model. The ML model is loaded as a byte array which is generated from a Tensorflow tflite model file. Profiling is performed by running one inference with the model.</description>
   </demo>
-  <demo name="brd4343b.demo.aiml_soc_model_profiler_siwg917" label="AI/ML - SoC Model Profiler SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Model Profiler SiWG917" />
+  <demo name="brd4343a.demo.aiml_soc_profiler_firmware_siwg917" label="EdgeML - SoC Profiler Firmware SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Profiler Firmware SiWG917" />
+    <property key="core.partCompatibility" value=".*" />
+    <property key="core.boardCompatibility" value="brd4343a" />
+    <property key="core.readmeFiles" value="aiml_soc_profiler_firmware_siwg917/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4343a/aiml_soc_profiler_firmware_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="EXPERIMENTAL" />
+    <description>This application uses to generate firmware for TensorFlow Lite for Microcontrollers to profile tflite model on si91x boards.</description>
+  </demo>
+  <demo name="brd4343b.demo.aiml_soc_model_profiler_siwg917" label="EdgeML - SoC Model Profiler SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Model Profiler SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd4343b" />
     <property key="core.readmeFiles" value="aiml_soc_model_profiler_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd4343b/aiml_soc_model_profiler_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4343b/aiml_soc_model_profiler_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application profiles a ML model. The ML model is loaded as a byte array tflite model file. Profiling is performed which is generated from a Tensorflow by running one inference with the model.</description>
+    <description>This application profiles a ML model. The ML model is loaded as a byte array which is generated from a Tensorflow tflite model file. Profiling is performed by running one inference with the model.</description>
   </demo>
-  <demo name="brd4343q.demo.aiml_soc_model_profiler_siwg917" label="AI/ML - SoC Model Profiler SiWG917">
-    <property key="demos.blurb" value="AI/ML - SoC Model Profiler SiWG917" />
+  <demo name="brd4343b.demo.aiml_soc_profiler_firmware_siwg917" label="EdgeML - SoC Profiler Firmware SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Profiler Firmware SiWG917" />
+    <property key="core.partCompatibility" value=".*" />
+    <property key="core.boardCompatibility" value="brd4343b" />
+    <property key="core.readmeFiles" value="aiml_soc_profiler_firmware_siwg917/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4343b/aiml_soc_profiler_firmware_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="EXPERIMENTAL" />
+    <description>This application uses to generate firmware for TensorFlow Lite for Microcontrollers to profile tflite model on si91x boards.</description>
+  </demo>
+  <demo name="brd4343q.demo.aiml_soc_model_profiler_siwg917" label="EdgeML - SoC Model Profiler SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Model Profiler SiWG917" />
     <property key="core.partCompatibility" value=".*" />
     <property key="core.boardCompatibility" value="brd4343q" />
     <property key="core.readmeFiles" value="aiml_soc_model_profiler_siwg917/readme.md" />
-    <property key="demos.imageFile" value="asset://extension.aiml_3.0.2/aiml_app/brd4343q/aiml_soc_model_profiler_siwg917.s37" />
-    <property key="filters" value="Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced Capability|Machine\ Learning" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4343q/aiml_soc_model_profiler_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
     <property key="core.quality" value="PRODUCTION" />
-    <description>This application profiles a ML model. The ML model is loaded as a byte array tflite model file. Profiling is performed which is generated from a Tensorflow by running one inference with the model.</description>
+    <description>This application profiles a ML model. The ML model is loaded as a byte array which is generated from a Tensorflow tflite model file. Profiling is performed by running one inference with the model.</description>
+  </demo>
+  <demo name="brd4343q.demo.aiml_soc_profiler_firmware_siwg917" label="EdgeML - SoC Profiler Firmware SiWG917">
+    <property key="demos.blurb" value="EdgeML - SoC Profiler Firmware SiWG917" />
+    <property key="core.partCompatibility" value=".*" />
+    <property key="core.boardCompatibility" value="brd4343q" />
+    <property key="core.readmeFiles" value="aiml_soc_profiler_firmware_siwg917/readme.md" />
+    <property key="demos.imageFile" value="asset://extension.aiml_3.1.0/aiml_app/brd4343q/aiml_soc_profiler_firmware_siwg917.s37" />
+    <property key="filters" value="Capability|Machine\ Learning Device\ Type|SoC MCU|32-bit\ MCU Project\ Difficulty|Advanced" />
+    <property key="core.quality" value="EXPERIMENTAL" />
+    <description>This application uses to generate firmware for TensorFlow Lite for Microcontrollers to profile tflite model on si91x boards.</description>
   </demo>
 </demos>

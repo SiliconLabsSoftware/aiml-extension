@@ -32,6 +32,16 @@ typedef enum {
 } sl_ml_counter_unit_id_t;
 
 
+/***************************************************************************//**
+ * @brief
+ *    Map counter unit id to UUID slot index.
+ *
+ * @param[in] id
+ *    Counter unit id from a counter packet.
+ *
+ * @return
+ *    UUID buffer index, or -1 when @p id is not recognized.
+ ******************************************************************************/
 static inline int get_counter_unit_index(sl_ml_counter_unit_id_t id) {
     switch (id) {
         case SL_ML_COUNTER_UNIT_MHZ: return 0;
@@ -40,5 +50,6 @@ static inline int get_counter_unit_index(sl_ml_counter_unit_id_t id) {
         default:    return -1;
     }
 }
+
 #endif //(SL_ML_ENABLE_PROFILER_DEBUG_MSG)
 #endif /* SL_ML_COUNTER_UNIT_ID_H */

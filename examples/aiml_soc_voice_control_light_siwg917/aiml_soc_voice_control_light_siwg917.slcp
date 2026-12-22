@@ -1,12 +1,12 @@
 project_name: aiml_soc_voice_control_light_siwg917
 package: aiml_app
 quality: production
-label: AI/ML - SoC Voice Control Light SiWG917
+label: EdgeML - SoC Voice Control Light SiWG917
 description: |
   This application uses TensorFlow Lite for Microcontrollers to detect the spoken
   words "on" and "off" from audio data recorded on the microphone.
   The detected keywords are used to control an LED on the board.
-category: AI/ML Application
+category: EdgeML Application
 filter:
 - name: Capability
   value: [Machine Learning]
@@ -22,7 +22,6 @@ source:
 - path: voice_control_light.cc
 - path: recognize_commands.cc
 - path: app.cc
-- path: config/audio_classifier_config.cc
 include:
 - path: .
   file_list:
@@ -44,8 +43,6 @@ toolchain_settings:
   value: -u _printf_float
 - option: llvm_compiler_option
   value: -Wno-implicit-exception-spec-mismatch
-- option: llvm_compiler_option   #TODO: remove this suppression after fix from platform
-  value: -Wno-non-literal-null-conversion
 - option: gcc_compiler_option
   value: "-mfp16-format=ieee"
 - option: gcc_compiler_option
@@ -71,12 +68,17 @@ component:
 - id: emlib_common
 - id: sl_main
 - id: cpp_support
+- id: iostream_uart_si91x
+  instance:
+  - vcom
 - id: fe_audio
   instance:
   - keyword_spotting_on_off_v3
 define:
 - name: SUPPORT_CPLUSPLUS
   value: 1
+  # Uncomment next line to enable verbose model output logging.
+  # - name: VERBOSE_MODEL_OUTPUT_LOGS
 config_file:
 - path: config/compiler/keyword_spotting_on_off_v3.mlconf
   directory: tflite
@@ -116,14 +118,18 @@ ui_hints:
     focus: true
 post_build:
 - path: ../util/postbuild_profile/wiseconnect_soc.slpb
+tag:
+- hwfilter:board:brd4338a|brd2605a|brd2605b
+- toolchain:gcc
+- toolchain:llvm
 sdk_extension:
 - id: aiml
   vendor: silabs
-  version: 3.0.2
+  version: 3.1.0
 - id: wiseconnect3_sdk
   vendor: silabs
-  version: 4.1.2
+  version: 4.2.0
 sdk:
   id: simplicity_sdk
   vendor: silabs
-  version: 2026.6.2
+  version: 2026.12.0

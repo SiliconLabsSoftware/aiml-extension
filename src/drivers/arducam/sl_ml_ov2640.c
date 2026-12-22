@@ -199,7 +199,7 @@ sl_status_t sli_set_framesize(arducam_resolution_t resolution, uint32_t width, u
         {
             regs = ov2640_svga;
         }
-        else 
+        else
         {
             regs = ov2640_uxga;
         }

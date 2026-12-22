@@ -14,17 +14,17 @@
  * sections of the MSLA applicable to Source Code.
  *
  ******************************************************************************/
+#include "system_si91x.h"
 #include "sl_sleeptimer.h"
 #include "sl_ml_model_soc_model_profiler.h"
 #include "sl_ml_mvp_counter.h"
 #include "sl_nn_util.h"
-#include "system_si91x.h"
 
 #if defined(SL_COMPONENT_CATALOG_PRESENT)
 #include "sl_component_catalog.h"
 #endif
 
-#include "micro_profiler_interface.h"
+#include "tensorflow/lite/micro/micro_profiler_interface.h"
 #include "tflite_micro_model.hpp"
 #include "model_profiler.h"
 #include "energy_profiling_utils.hpp"
@@ -84,6 +84,8 @@ static void sli_model_profiler_hw_timer_ensure_running(void)
   initialized = true;
 }
 #endif // TIMER0
+
+
 
 namespace {
 
@@ -354,6 +356,11 @@ static ProfilerTfliteMicroModel g_profiler_model(&profiler);
 
 }  // namespace
 
+extern "C" uint32_t model_profiler_get_cpu_clock_frequency_hz(void)
+{
+  return system_clocks.soc_clock;
+}
+
 // Initialize a TFLM model.
 bool model_profiler_init(void)
 {
@@ -362,9 +369,7 @@ bool model_profiler_init(void)
 
   sl_sleeptimer_init();
 
-  // Core clock is already at SOC PLL max rate by sl_si91x_clock_manager_init(),
-  // which the platform_init event handler runs before app init.
-  cpu_freq = system_clocks.soc_clock;
+  cpu_freq = model_profiler_get_cpu_clock_frequency_hz();
   printf("CPU core frequency: %.1f MHz\n", (float)cpu_freq / 1000000.0);
   printf("Sleeptimer frequency: %lu Hz\n",
          (unsigned long)sl_sleeptimer_get_timer_frequency());
@@ -435,8 +440,7 @@ void model_profiler_process_action(void)
     profiler.reset_metrics();
     memset(input_tensor->data.data, 0, input_tensor->bytes);
 
-    // Must use TfliteMicroModel::invoke()
-    // execute_program() calls TfliteMicroMvpv1Context::get() with no TfLiteContext
+    // Must use TfliteMicroModel::invoke(): sets TfliteMicroModelContextManager for MVP kernels.
     if (!g_profiler_model.invoke()) {
       printf("Model invocation failed !\n");
       invoke_ok = false;

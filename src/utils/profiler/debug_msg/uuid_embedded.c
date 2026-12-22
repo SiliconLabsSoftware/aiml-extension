@@ -21,12 +21,15 @@
    - You MUST seed it with non-zero state before use (uuid_seed()).
 ---------------------------------------------------------------------------*/
 static uint64_t uuid_prng_state = 0u;
-//static int count = 1;
+
+/***************************************************************************//**
+ * @brief One xorshift64* step; re-seeds if @p s is zero.
+ ******************************************************************************/
 uint64_t xorshift64star(uint64_t *s)
 {
     uint64_t x = *s;
     /* Avoid zero state */
-    if (x == 0u) { x = 0x9E3779B97F4A7C15ULL ^ ((uint64_t)platform_entropy32() << 32); }
+    if (x == 0u) { x = 0x9E3779B97F4A7C15ULL ^ ((uint64_t)sli_ml_profiler_entropy32() << 32); }
     x ^= x >> 12;
     x ^= x << 25;
     x ^= x >> 27;
@@ -34,11 +37,13 @@ uint64_t xorshift64star(uint64_t *s)
     return x * 0x2545F4914F6CDD1DULL;
 }
 
-/* Seed the PRNG with any non-zero 64-bit value. Call once at boot. */
+/***************************************************************************//**
+ * @brief Initialize PRNG state from @p seed and platform entropy; stirs the generator.
+ ******************************************************************************/
 void uuid_seed(uint64_t seed)
 {
     /* Mix in platform entropy to reduce predictability if available */
-    uint64_t mix = ((uint64_t)platform_entropy32() << 32) ^ (uint64_t)platform_entropy32();
+    uint64_t mix = ((uint64_t)sli_ml_profiler_entropy32() << 32) ^ (uint64_t)sli_ml_profiler_entropy32();
     uuid_prng_state = (seed ^ mix);
     if (uuid_prng_state == 0u) { uuid_prng_state = 0xD1B54A32D192ED03ULL; }
     /* Stir the state a few times */
@@ -47,7 +52,9 @@ void uuid_seed(uint64_t seed)
     (void)xorshift64star(&uuid_prng_state);
 }
 
-/* Fill buffer with random bytes from the PRNG */
+/***************************************************************************//**
+ * @brief Fill @p dst with @p n bytes from the PRNG.
+ ******************************************************************************/
 void uuid_randbytes(uint8_t *dst, size_t n)
 {
     while (n) {
@@ -60,7 +67,9 @@ void uuid_randbytes(uint8_t *dst, size_t n)
     //count++;
 }
 
-/* Generate RFC 4122 UUID version 4 (random) in binary (16 bytes). */
+/***************************************************************************//**
+ * @brief Generate version-4 UUID bytes with correct version and variant fields.
+ ******************************************************************************/
 void uuid_v4_generate(uint8_t out16[16])
 {
     uuid_randbytes(out16, 16);
@@ -72,7 +81,9 @@ void uuid_v4_generate(uint8_t out16[16])
     out16[8] = (uint8_t)((out16[8] & 0x3Fu) | 0x80u);
 }
 
-/* Convert 16-byte UUID to canonical string "8-4-4-4-12" (36 chars + NUL). */
+/***************************************************************************//**
+ * @brief Render UUID @p u as lowercase hyphenated hex in @p out37.
+ ******************************************************************************/
 void uuid_to_string(const uint8_t u[16], char out37[37])
 {
     static const char hex[] = "0123456789abcdef";

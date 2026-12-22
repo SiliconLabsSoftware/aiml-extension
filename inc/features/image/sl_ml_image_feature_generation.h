@@ -19,10 +19,11 @@
 
 #include "sl_status.h"
 #include "sl_component_catalog.h"
+#include "sl_ml_parameter_types.h"
 #include <stdint.h>
 #include <stddef.h>
-
-#include "micro_common.h"
+#include <stdbool.h>
+#include "tensorflow/lite/c/common.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -40,8 +41,8 @@ extern "C" {
  * @details
  * ## Feature Generation
 
- * The captured image pre-processed using crop and mean-std normalization based
- * on model configuration used from application.
+ * The captured image is pre-processed (crop, mean/std) using @c parameters.* from
+ * the model @c .mlconf, exposed as @ref sl_fe_video_config_t at build time.
  *
  *                 Image
  *                   │
@@ -61,12 +62,13 @@ extern "C" {
  *                 Model
  *
  * ##  Usage
- * sl_ml_image_feature_generation_init() initializes the feature generation
- * based on the configuration in sl_ml_image_feature_generation_config.h. It also
+ * sl_ml_image_feature_generation_init() initializes feature generation from
+ * @ref sl_fe_video_config_t (for example @c sl_fe_cam_primary_video_config in
+ * auto-generated @c sl_ml_<model>_config.h from @c .mlconf). It also
  * initializes and starts the camera in streaming mode, which places the image
  * samples into a ping-pong-buffer.
  *
- * The image is pre-processed and filled in input tensor when 
+ * The image is pre-processed and filled in input tensor when
  * sl_ml_image_feature_generation_fill_tensor() is called.
  *
  * To retrieve the generated features
@@ -78,7 +80,7 @@ extern "C" {
  * When used with TensorFlow Lite Micro, the image feature generator can be used to fill
  * a tensor directly by using sl_ml_image_feature_generation_fill_tensor(). However,
  * the model has to be trained using the same feature generator configurations as
- * used for inference, configured in sl_ml_image_feature_generation_config.h.
+ * used for inference, configured in the same @ref sl_fe_video_config_t.
  *
  * ```
  * #include "sl_tflite_micro_init.h"
@@ -86,7 +88,7 @@ extern "C" {
  *
  * void main(void)
  * {
- *   sl_ml_image_feature_generation_init();
+ *   sl_ml_image_feature_generation_init(&sl_fe_cam_primary_video_config);
  *
  *   while(1){ *
  *     if(do_inference){
@@ -105,18 +107,48 @@ extern "C" {
 
 /***************************************************************************//**
  * @brief
+ *    Initialize the video frontend from @p config (no camera).
+ *
+ * @details
+ *    Stores runtime parameters, validates resolution, allocates capture and crop
+ *    buffers, and initializes the crop LUT when enabled. Safe to call again;
+ *    releases any prior buffers (and stops the camera if it was running).
+ *    Supports @c color_space RGB or GRAY, 1 or 3 @c camera_image_channels and
+ *    @c resize_type CROP; the model input must fit inside the camera image.
+ *    @c manual_config_enable has no effect.
+ *
+ * @param[in] config
+ *    Video frontend configuration from generated model metadata.
+ *
+ * @return
+ *    SL_STATUS_OK on success, SL_STATUS_INVALID_PARAMETER for invalid sizes or
+ *    type, SL_STATUS_NOT_SUPPORTED for unsupported color space, channels or
+ *    resize type.
+ ******************************************************************************/
+sl_status_t sl_ml_image_feature_generation_frontend_init(const sl_fe_video_config_t *config);
+
+/***************************************************************************//**
+ * @brief
  *    Set up the camera as an image source for feature generation.
+ *
+ * @details
+ *    Calls @ref sl_ml_image_feature_generation_frontend_init, starts the camera,
+ *    and registers the optional JLink "image" stream.
+ *
+ * @param[in] config
+ *    Video frontend from @c .mlconf (@c sl_fe_cam_primary_video_config in
+ *    @c sl_ml_<model>_config.h).
  *
  * @return
  *    SL_STATUS_OK if @ref sl_ml_initialize_arducam_camera succeeded. JLink
  *    "image" stream registration is optional: on failure, a warning is printed
  *    to the log and the function still returns SL_STATUS_OK; @ref sl_ml_dump_image
  *    and PC-side visualization are inactive until a future successful registration.
- *    If camera init failed, same status as @ref sl_ml_initialize_arducam_camera
- *    (e.g. SL_STATUS_BUS_ERROR); @ref sl_ml_image_feature_generation_reset
- *    was run before return.
+ *    SL_STATUS_NULL_POINTER if @p config is NULL. If frontend or camera init
+ *    failed, that status (e.g. SL_STATUS_INVALID_PARAMETER, SL_STATUS_BUS_ERROR);
+ *    @ref sl_ml_image_feature_generation_reset was run before return.
  ******************************************************************************/
-sl_status_t sl_ml_image_feature_generation_init();
+sl_status_t sl_ml_image_feature_generation_init(const sl_fe_video_config_t *config);
 
 /***************************************************************************//**
  * @brief
@@ -318,9 +350,9 @@ void sl_ml_image_feature_generation_reset();
 /***************************************************************************//**
  * @brief
  *  Function to convert image color space to gray.
- * 
- * @param[out] img 
- *  Pointer holding reference to image data. 
+ *
+ * @param[out] img
+ *  Pointer holding reference to image data.
  ******************************************************************************/
 void sl_ml_convert_rgb565_to_gray(uint8_t* img);
 

@@ -646,7 +646,7 @@ static sl_status_t avg_pool(const sli_mvp_ml_pooling_s8_params_t *params, bool e
             }
 
             // If there is at least one more channel left, then group it with this one and do 2 at a time in parallel
-            // In general, the paralellization works if depth is even, but the full expression for
+            // In general, the parallelization works if depth is even, but the full expression for
             //  testing is included below for completeness
             if (parallelize_channels) {
               SLI_MVP_CHECK((channel + 1) < depth);
@@ -1169,7 +1169,7 @@ static sl_status_t max_pool(const sli_mvp_ml_pooling_s8_params_t *params, bool e
             }
 
             // If there is at least one more channel left, then group it with this one and do 2 at a time in parallel
-            // In general, the paralellization works if depth is even, but the full expression for
+            // In general, the parallelization works if depth is even, but the full expression for
             // testing is included below for completeness.
             // Could just check for depth being even at top of function and replace
             // all the complex checks with assertions.

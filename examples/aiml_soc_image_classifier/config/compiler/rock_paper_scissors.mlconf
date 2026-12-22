@@ -1,0 +1,54 @@
+schema_version: 1
+
+model: rock_paper_scissors.tflite
+
+graph_optimizer:
+  enabled: true
+
+memory_optimizer:
+  enabled: true
+
+parameters:
+  model:
+    classes: ["rock", "paper", "scissor", "_unknown_"]
+    latency_ms: 200
+
+  frontend:
+    cam_primary:
+      type: video
+      camera_image_width: 96
+      camera_image_height: 96
+      camera_image_channels: 3
+      color_space: rgb
+      resize_type: crop
+      model_input_width: 84
+      model_input_height: 84
+      manual_config_enable: false
+      samplewise_norm_rescale: 0.0
+      samplewise_norm_mean_and_std: 1
+      crop_use_lut: false
+      buffer_count: 2
+      mean_threshold: 50
+
+  postprocessing:
+    gesture_detect:
+      type: video
+      score_threshold: [0.5882352941]
+      score_threshold_count: 1
+      nms_iou_threshold: 0.45
+      max_detections: 50
+      box_format: xyxy
+      ignore_class_ids: [3]
+      ignore_class_ids_count: 1
+      upsample_to_cam: true
+      average_window_duration_ms: 800
+      minimum_count: 2
+      detection_threshold: [150]
+      detection_threshold_count: 1
+      suppression_ms: 100
+      sensitivity: 0.5
+      ignore_underscore_labels: true
+      verbose_model_output_logs: true
+      inference_interval_ms: 200
+      max_category_count: 16
+      max_result_count: 50

@@ -2,13 +2,13 @@ id: ml_profiler_utils
 package: aiml
 label: Machine learning profiler utilities
 description: >
-  This component provides APIs profiler performance counters to 
-  Silicon Labs devices with MVP accelarators.
+  This component provides APIs profiler performance counters to
+  Silicon Labs devices with MVP accelerators.
 category: Machine Learning|Model Profiler
 quality: production
 documentation:
   docset: machine-learning
-  document: aiml-reference-guide
+  document: simplicity-machine-learning-guide/profiler
 metadata:
   sbom:
     license: MSLA
@@ -16,11 +16,17 @@ provides:
   - name: ml_profiler_utils
 requires:
   - name: toolchain_gcc
-    condition: [toolchain_gcc, device_efx]
+    condition:
+      - toolchain_gcc
+      - device_efx
   - name: toolchain_iar
-    condition: [toolchain_iar, device_efx]
+    condition:
+      - toolchain_iar
+      - device_efx
   - name: toolchain_llvm
-    condition: [toolchain_llvm, device_efx]
+    condition:
+      - toolchain_llvm
+      - device_efx
   - name: cpp_support
   - name: component_catalog
 include:
@@ -29,5 +35,9 @@ include:
       - path: sl_ml_mvp_counter.h
 source:
   - path: src/utils/profiler/sl_ml_mvp_counter.cc
+define:
+  - name: SLI_ML_MVP_HW_PRESENT
+    condition:
+      - device_has_mvp
 ui_hints:
   visibility: never

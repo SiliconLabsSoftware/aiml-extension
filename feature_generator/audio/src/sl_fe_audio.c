@@ -254,7 +254,9 @@ sl_status_t sli_ml_audio_feature_generation_get_features_dynamically_quantized(i
   return SL_STATUS_OK;
 }
 
-#if defined(SL_CATALOG_TENSORFLOW_LITE_MICRO_PRESENT)
+#if defined(SL_CATALOG_TENSORFLOW_LITE_MICRO_PRESENT) \
+  || defined(SL_CATALOG_SL_RUNTIME_TFLM_PRESENT) \
+  || defined(DOXYGEN)
 sl_status_t sl_ml_audio_feature_generation_fill_tensor(TfLiteTensor *input_tensor)
 {
   sl_status_t status = SL_STATUS_OK;

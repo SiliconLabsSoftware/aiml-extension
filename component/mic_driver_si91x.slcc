@@ -7,7 +7,7 @@ category: Hardware
 quality: production
 documentation:
   docset: machine-learning
-  document: aiml-reference-guide
+  document: aiml-reference-guide/sl-ml-mic-i2s-si91x
 metadata:
   sbom:
     license: MSLA

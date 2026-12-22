@@ -1,0 +1,24 @@
+id: arducam_platform_series_2
+package: aiml
+label: ArduCAM Platform (Series 2)
+description: >
+  Series 2 hardware dependencies and pin configuration for the ArduCAM driver.
+category: Image
+quality: experimental
+documentation:
+  docset: machine-learning
+  document: aiml-reference-guide
+metadata:
+  sbom:
+    license: MSLA
+provides:
+  - name: arducam_platform_series_2
+  - name: arducam_platform
+requires:
+  - name: emlib_cmu
+  - name: emlib_ldma
+  - name: emlib_usart
+config_file:
+  - path: config/drivers/arducam/sl_ml_arducam_config_series_2.h
+source:
+  - path: src/drivers/arducam/sl_ml_arducam_m_2mp_platform_series_2.c

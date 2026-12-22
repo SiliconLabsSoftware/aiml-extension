@@ -8,7 +8,7 @@ quality: production
 root_path: .
 documentation:
   docset: machine-learning
-  document: aiml-reference-guide
+  document: aiml-fundamentals/mvp-accelerator
 metadata:
     sbom:
         license: Zlib

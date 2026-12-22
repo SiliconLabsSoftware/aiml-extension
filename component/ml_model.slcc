@@ -6,7 +6,7 @@ category: Machine Learning
 quality: production
 documentation:
   docset: machine-learning
-  document: aiml-reference-guide
+  document: aiml-reference-guide/ml-tflite-micro-model
 metadata:
   sbom:
     license: MSLA
@@ -18,6 +18,11 @@ provides:
 requires:
   - name: ml_compiler
   - name: tensorflow_lite_micro
+    condition: [device_series_3]
+  - name: sl_runtime_tflm
+    condition: [device_series_2]
+  - name: sl_runtime_tflm
+    condition: [device_si91x]
 config_file:
   - path: config/compiler/{{instance}}.mlconf
     file_id: ml_compiler_config

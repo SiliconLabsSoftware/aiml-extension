@@ -29,7 +29,7 @@
 #include "config/keyword_detection_config.h"
 
 #include "sl_fe_audio.h"
-#include "sl_fe_audio_instances.h"
+#include "sl_ml_keyword_spotting_on_off_v2_config.h"
 #include "tflite_micro_model.hpp"
 #include "sl_ml_model_keyword_spotting_on_off_v2.h"
 
@@ -39,14 +39,8 @@
  *******************************   DEFINES   ***********************************
  ******************************************************************************/
 
-/* INFERENCE_INTERVAL_MS is supplied by keyword_detection_config.h after
- * keyword_detection_config_load_model_settings() reads latency_ms from the
- * model flatbuffer metadata (default 200 ms if missing).
- *
- * Legacy default when the interval was not model-driven (kept for reference):
- *   #ifndef INFERENCE_INTERVAL_MS
- *   #define INFERENCE_INTERVAL_MS 200
- *   #endif
+/* Inference interval: sl_ml_keyword_spotting_on_off_v2_model_params.latency_ms
+ * (from config/compiler/keyword_spotting_on_off_v2.mlconf parameters.model).
  */
 
 /*******************************************************************************
@@ -160,7 +154,7 @@ int category_count = 0;
 const char *get_category_label(int index)
 {
   if ((index >= 0) && (index < category_count)) {
-    return CATEGORY_LABELS[index];
+    return sl_ml_keyword_spotting_on_off_v2_model_params.classes[index];
   }
   return "?";
 }
@@ -186,15 +180,7 @@ void keyword_detection_init(void)
     }
   }
 
-  // Application recognition parameters from flatbuffer metadata
-  if (!keyword_detection_config_load_model_settings(sl_ml_keyword_spotting_on_off_v2_model_handle.flatbuffer)) {
-    printf("Failed to load app parameters from .tflite model\r\n");
-    while (1) {
-      ;
-    }
-  }
-
-  if (sl_ml_audio_feature_generation_init(&sl_fe_audio_keyword_spotting_on_off_v2_cfg) != SL_STATUS_OK) {
+  if (sl_ml_audio_feature_generation_init(&sl_fe_mic_primary_audio_config) != SL_STATUS_OK) {
     printf("Failed to init audio feature generator\r\n");
     while (1) {
       ;
@@ -212,23 +198,22 @@ void keyword_detection_init(void)
     }
   }
 
-  if (category_count != static_cast<int>(SL_TFLITE_MODEL_CLASSES.size())) {
-    printf("WARNING: categories(%d) != labels(%ld); check model classes metadata.\r\n",
+  if (category_count != static_cast<int>(sl_ml_keyword_spotting_on_off_v2_model_params.num_classes)) {
+    printf("WARNING: categories(%d) != labels(%zu); check parameters.model.classes in mlconf.\r\n",
            category_count,
-           (long)SL_TFLITE_MODEL_CLASSES.size());
+           sl_ml_keyword_spotting_on_off_v2_model_params.num_classes);
   }
 
-  // Instantiate command recognizer (smoothing, threshold, suppression from metadata)
-  static RecognizeCommands static_recognizer(SMOOTHING_WINDOW_DURATION_MS,
-                                             DETECTION_THRESHOLD,
-                                             SUPPRESSION_TIME_MS,
-                                             MINIMUM_DETECTION_COUNT,
-                                             IGNORE_UNDERSCORE_LABELS);
+  static RecognizeCommands static_recognizer(
+      static_cast<int32_t>(sl_post_wake_audio_config.average_window_duration_ms),
+      static_cast<uint8_t>(sl_post_wake_audio_config.detection_threshold[0]),
+      static_cast<int32_t>(sl_post_wake_audio_config.suppression_ms),
+      static_cast<int32_t>(sl_post_wake_audio_config.minimum_count),
+      sl_post_wake_audio_config.ignore_underscore_labels);
   command_recognizer = &static_recognizer;
 
-  // Start periodic timer for inference interval (latency_ms from metadata)
   sl_sleeptimer_start_periodic_timer_ms(&inference_timer,
-                                        (uint32_t)INFERENCE_INTERVAL_MS,
+                                        (uint32_t)sl_ml_keyword_spotting_on_off_v2_model_params.latency_ms,
                                         inference_timer_callback,
                                         NULL,
                                         0,

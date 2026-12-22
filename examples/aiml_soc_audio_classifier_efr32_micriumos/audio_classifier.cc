@@ -22,6 +22,7 @@
 #include "audio_classifier.h"
 #include "recognize_commands.h"
 #include "config/audio_classifier_config.h"
+#include "sl_ml_keyword_spotting_on_off_v2_config.h"
 
 #include "sl_fe_audio.h"
 #include "sl_fe_audio_instances.h"
@@ -166,21 +167,11 @@ void audio_classifier_task(void *arg)
       ;
   }
 
-  if (!audio_classifier_config_load_model_settings(sl_ml_keyword_spotting_on_off_v2_model_handle.flatbuffer)) {
-    printf("Failed to load app parameters from .tflite model\n");
-    while (1)
-      ;
-  }
-
-  if (sl_ml_audio_feature_generation_init(&sl_fe_audio_keyword_spotting_on_off_v2_cfg) != SL_STATUS_OK) {
+  if (sl_ml_audio_feature_generation_init(&sl_fe_mic_primary_audio_config) != SL_STATUS_OK) {
     printf("Failed to init audio feature generator\n");
     while (1)
       ;
   }
-
-  static RecognizeCommands static_recognizer(SMOOTHING_WINDOW_DURATION_MS,
-      DETECTION_THRESHOLD, SUPPRESSION_TIME_MS, MINIMUM_DETECTION_COUNT, IGNORE_UNDERSCORE_LABELS);
-  command_recognizer = &static_recognizer;
 
   const TfLiteTensor* input = sl_ml_keyword_spotting_on_off_v2_model_handle.input_tensor(0);
   const TfLiteTensor* output = sl_ml_keyword_spotting_on_off_v2_model_handle.output_tensor(0);
@@ -196,12 +187,27 @@ void audio_classifier_task(void *arg)
       ;
   }
 
-  if (category_count != static_cast<int>(SL_TFLITE_MODEL_CLASSES.size())) {
-    printf("WARNING: Number of categories(%d) is not equal to the number of labels(%ld).\n"
-           "Make sure that CATEGORY_LABELS is configured correctly for the model in use.\n",
-           category_count,
-           (long)SL_TFLITE_MODEL_CLASSES.size());
+  if (category_count <= 0
+      || category_count > static_cast<int>(sl_post_wake_audio_config.max_category_count)
+      || category_count != static_cast<int>(sl_ml_keyword_spotting_on_off_v2_model_params.num_classes)) {
+    printf(
+      "ERROR: Model output has %d classes; must match parameters.model.classes (%zu) "
+      "and be <= max_category_count (%u).\n"
+      "Fix the model .mlconf and regenerate autogen config.\n",
+      category_count,
+      sl_ml_keyword_spotting_on_off_v2_model_params.num_classes,
+      (unsigned)sl_post_wake_audio_config.max_category_count);
+    while (1)
+      ;
   }
+
+  static RecognizeCommands static_recognizer(
+      static_cast<int32_t>(sl_post_wake_audio_config.average_window_duration_ms),
+      static_cast<uint8_t>(sl_post_wake_audio_config.detection_threshold[0]),
+      static_cast<int32_t>(sl_post_wake_audio_config.suppression_ms),
+      static_cast<int32_t>(sl_post_wake_audio_config.minimum_count),
+      sl_post_wake_audio_config.ignore_underscore_labels);
+  command_recognizer = &static_recognizer;
 
   if ((input->type != kTfLiteInt8) || (output->type != kTfLiteInt8)) {
     if ((input->type != kTfLiteInt8 && input->type != kTfLiteUInt16 && input->type != kTfLiteFloat32)
@@ -218,7 +224,7 @@ void audio_classifier_task(void *arg)
 
   while (1) {
     // Delay task in order to do periodic inference
-    OSTimeDlyHMSM(0, 0, 0, INFERENCE_INTERVAL_MS, OS_OPT_TIME_PERIODIC, &err);
+    OSTimeDlyHMSM(0, 0, 0, sl_ml_keyword_spotting_on_off_v2_model_params.latency_ms, OS_OPT_TIME_PERIODIC, &err);
     EFM_ASSERT((RTOS_ERR_CODE_GET(err) == RTOS_ERR_NONE));
 
     // Perform a word detection
@@ -246,7 +252,7 @@ static void handle_result(int32_t current_time, int result, uint8_t score, bool 
     printf("Detected class=%d label=%s score=%" PRIu8 " @%" PRId32 "ms\n", result, label, score, current_time);
     sl_led_turn_on(&DETECTION_LED);
     sl_led_turn_off(&ACTIVITY_LED);
-    detected_timeout = current_time + SUPPRESSION_TIME_MS;
+    detected_timeout = current_time + static_cast<int32_t>(sl_post_wake_audio_config.suppression_ms);
   } else if (detected_timeout != 0 && current_time >= detected_timeout) {
     detected_timeout = 0;
     previous_score = score;
@@ -276,7 +282,7 @@ static void handle_result(int32_t current_time, int result, uint8_t score, bool 
 
     const bool meaningful_class_change =
         (previous_result != result) && (score >= kActivityLedClassChangeMinScore);
-    if (diff >= SENSITIVITY || meaningful_class_change) {
+    if (diff >= sl_post_wake_audio_config.sensitivity || meaningful_class_change) {
       activity_timestamp = current_time + 500;
     } else if(current_time >= activity_timestamp) {
       activity_timestamp = 0;
@@ -307,7 +313,7 @@ static void handle_result(int32_t current_time, int result, uint8_t score, bool 
 const char * get_category_label(int index)
 {
   if ((index >= 0) && (index < category_count)) {
-    return CATEGORY_LABELS[index];
+    return sl_ml_keyword_spotting_on_off_v2_model_params.classes[index];
   } else {
     return "?";
   }

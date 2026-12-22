@@ -16,8 +16,10 @@
  ******************************************************************************/
 #include "sl_ml_counter_packet.h"
 #if (SL_ML_ENABLE_PROFILER_DEBUG_MSG)
-/* Returns total packet length in bytes */
-size_t build_counter_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_counter_pkt_info_t *counter_pkt_info, uint8_t *track_uuid, uint8_t trusted_packet_seq_id) {
+/***************************************************************************//**
+ * @brief Build counter packet with double value and counter-unit id for pftrace.
+ ******************************************************************************/
+size_t sli_ml_profiler_pkt_counter(uint8_t *buf, size_t buf_len, sl_ml_profiler_counter_pkt_info_t *counter_pkt_info, uint8_t *track_uuid, uint8_t trusted_packet_seq_id) {
     if (buf_len < MIN_BUFFER_LENGTH_COUNTER_PKT) {
         return 0; // Buffer too small
     }
@@ -38,7 +40,7 @@ size_t build_counter_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_counter
     /* 4. Add trusted_packet_seq_id */
     pkt->trusted_packet_seq_id = trusted_packet_seq_id;
     offset += sizeof(pkt->trusted_packet_seq_id);
-    
+
     return offset; /* total payload size */
 }
 #endif

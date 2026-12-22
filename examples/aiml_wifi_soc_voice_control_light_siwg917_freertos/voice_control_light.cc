@@ -29,6 +29,7 @@
 #include "sl_fe_audio_si91x.h"
 #include "recognize_commands.h"
 #include "sl_ml_model_keyword_spotting_on_off_v3.h"
+#include "sl_ml_keyword_spotting_on_off_v3_config.h"
 #include "tflite_micro_model.hpp"
 
 static RecognizeCommands* command_recognizer = nullptr;
@@ -77,8 +78,8 @@ void voice_control_light_task_cpp() {
         // then go back to sleep
         int elapsed = current_timestamp - prev_loop_timestamp;
 
-        if (elapsed < INFERENCE_INTERVAL_MS) {
-            sl_sleeptimer_delay_millisecond(INFERENCE_INTERVAL_MS - elapsed);
+        if (elapsed < sl_ml_keyword_spotting_on_off_v3_model_params.latency_ms) {
+            sl_sleeptimer_delay_millisecond(sl_ml_keyword_spotting_on_off_v3_model_params.latency_ms - elapsed);
         }
 
         // Store the current timestamp before we run the audio feature generator
@@ -189,7 +190,7 @@ void handle_results(int32_t current_time, int result, uint8_t score, bool is_new
         // Reset the AFG internal state so we can detect a new keyword
         // NOTE: Alternatively, the "suppression" setting can be increased to add a delay
         //       until processing states again (this effectively clears the audio buffer)
-        if (SUPPRESION_TIME_MS <= 1) {
+        if (sl_post_wake_audio_config.suppression_ms <= 1) {
             sl_ml_audio_feature_generation_reset();
         }
 
@@ -224,7 +225,7 @@ void handle_results(int32_t current_time, int result, uint8_t score, bool is_new
             led_turn_off(DETECTION_ON);
 
         activity_timestamp = 0;
-        detected_timeout = current_time + 1200;
+        detected_timeout = current_time + static_cast<int32_t>(sl_post_wake_audio_config.suppression_ms);
     } else if (detected_timeout != 0 && current_time >= detected_timeout) {
         detected_timeout = 0;
         previous_score = score;
@@ -266,7 +267,7 @@ void handle_results(int32_t current_time, int result, uint8_t score, bool is_new
         previous_score = score;
         previous_score_timestamp = current_time;
 
-        if (diff >= SENSITIVITY || (previous_result != result && score > 255 / 2)) {
+        if (diff >= sl_post_wake_audio_config.sensitivity || (previous_result != result && score > 255 / 2)) {
             previous_result = result;
             activity_timestamp = current_time + 500;
         } else if (current_time >= activity_timestamp) {
@@ -287,7 +288,7 @@ void handle_results(int32_t current_time, int result, uint8_t score, bool is_new
  ******************************************************************************/
 const char* get_category_label(int index) {
     if ((index >= 0) && (index < category_count)) {
-        return CATEGORY_LABELS[index];
+        return sl_ml_keyword_spotting_on_off_v3_model_params.classes[index];
     } else {
         return "?";
     }
@@ -305,12 +306,6 @@ sl_status_t load_model() {
         return SL_STATUS_FAIL;
     }
 
-    // Load application-specific model parameters from the .tflite
-    if (!audio_classifier_config_load_model_settings(sl_ml_keyword_spotting_on_off_v3_model_handle.flatbuffer)) {
-        printf("Failed to load app parameters from .tflite model\n");
-        return SL_STATUS_FAIL;
-    }
-
     const TfLiteTensor* input = sl_ml_keyword_spotting_on_off_v3_model_handle.input_tensor(0);
     const TfLiteTensor* output = sl_ml_keyword_spotting_on_off_v3_model_handle.output_tensor(0);
 
@@ -325,10 +320,10 @@ sl_status_t load_model() {
         return SL_STATUS_FAIL;
     }
 
-    if (category_count != static_cast<int>(SL_TFLITE_MODEL_CLASSES.size())) {
-        printf("Number of categories(%d) is not equal to the number of labels(%d)\n",
+    if (category_count != static_cast<int>(sl_ml_keyword_spotting_on_off_v3_model_params.num_classes)) {
+        printf("Number of categories(%d) is not equal to the number of labels(%zu)\n",
                category_count,
-               static_cast<int>(SL_TFLITE_MODEL_CLASSES.size()));
+               sl_ml_keyword_spotting_on_off_v3_model_params.num_classes);
         return SL_STATUS_FAIL;
     }
 
@@ -347,17 +342,17 @@ sl_status_t load_model() {
     }
 
     // Initialize the audio feature generator
-    if (sl_ml_audio_feature_generation_init(&sl_fe_audio_keyword_spotting_on_off_v3_cfg) != SL_STATUS_OK) {
+    if (sl_ml_audio_feature_generation_init(&sl_fe_mic_primary_audio_config) != SL_STATUS_OK) {
         printf("Failed to init audio feature generator\n");
         return SL_STATUS_FAIL;
     }
 
-    // Instantiate CommandRecognizer
-    command_recognizer = new (command_recognizer_instance_buffer) RecognizeCommands(SMOOTHING_WINDOW_DURATION_MS,
-                                                                                    DETECTION_THRESHOLD,
-                                                                                    SUPPRESION_TIME_MS,
-                                                                                    MINIMUM_DETECTION_COUNT,
-                                                                                    IGNORE_UNDERSCORE_LABELS);
+    command_recognizer = new (command_recognizer_instance_buffer) RecognizeCommands(
+        static_cast<int32_t>(sl_post_wake_audio_config.average_window_duration_ms),
+        static_cast<uint8_t>(sl_post_wake_audio_config.detection_threshold[0]),
+        static_cast<int32_t>(sl_post_wake_audio_config.suppression_ms),
+        static_cast<int32_t>(sl_post_wake_audio_config.minimum_count),
+        sl_post_wake_audio_config.ignore_underscore_labels);
 
     return SL_STATUS_OK;
 }

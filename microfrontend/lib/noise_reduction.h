@@ -17,33 +17,32 @@ This file has been modified by Silicon Labs.
 #ifndef MICROFRONTEND_LIB_NOISE_REDUCTION_H_
 #define MICROFRONTEND_LIB_NOISE_REDUCTION_H_
 
+#include "microfrontend/lib/utils.h"
+
 #define kNoiseReductionBits 14
 
 #include <stdint.h>
 #include <stdlib.h>
-
-
-#include "microfrontend/lib/utils.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 struct NoiseReductionState {
-  int enable_noise_reduction;
   int smoothing_bits;
   uint16_t even_smoothing;
   uint16_t odd_smoothing;
   uint16_t min_signal_remaining;
   int num_channels;
   uint32_t* estimate;
+  int enable_noise_reduction;
 };
 
 // Removes stationary noise from each channel of the signal using a low pass
 // filter.
- void NoiseReductionApply(struct NoiseReductionState* state, uint32_t* signal);
+void NoiseReductionApply(struct NoiseReductionState* state, uint32_t* signal);
 
- void NoiseReductionReset(struct NoiseReductionState* state);
+void NoiseReductionReset(struct NoiseReductionState* state);
 
 #ifdef __cplusplus
 }  // extern "C"

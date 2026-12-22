@@ -31,9 +31,8 @@
 #define SL_ML_AUDIO_FEATURE_GENERATION_CONFIG_H
 
 #pragma message("sl_ml_audio_feature_generation_config.h is deprecated.\
-  Please remove this file from your application, it will be removed in a future release.\
-  It is replaced by instance specific header such as sl_fe_audio_<instance>_config.h, which is already in your project now.\
-  <instance> is the instance name chosen when you added the fe_audio component.")
+  Please remove this file from your application; it will be removed in a future release.\
+  Use sl_fe_*_audio_config from autogen/sl_ml_<model>_config.h and sl_ml_audio_feature_generation_init(&config).")
 
 #include "sl_fe_audio_instances.h"
 
@@ -55,9 +54,9 @@ extern int SL_TFLITE_MODEL_FE_ACTIVITY_DETECTION_ENABLE;
 
 /***************************************************************************//**
  * @deprecated Use @ref sl_ml_audio_feature_generation_init with
- *             @c &sl_fe_audio_<instance>_cfg instead.
+ *             @c &sl_fe_*_audio_config from @c sl_ml_<model>_config.h instead.
  ******************************************************************************/
-[[deprecated("Use sl_ml_audio_feature_generation_init(&sl_fe_audio_<instance>_cfg) instead.")]]
+[[deprecated("Use sl_ml_audio_feature_generation_init(const sl_fe_audio_config_t *config) e.g. &sl_fe_*_audio_config from sl_ml_<model>_config.h instead of this no-argument overload.")]]
 inline sl_status_t sl_ml_audio_feature_generation_init(void)
 {
   return sl_ml_audio_feature_generation_init(sl_fe_audio_get_default_config());
@@ -65,9 +64,9 @@ inline sl_status_t sl_ml_audio_feature_generation_init(void)
 
 /***************************************************************************//**
  * @deprecated Use @ref sl_ml_audio_feature_generation_frontend_init with
- *             @c &sl_fe_audio_<instance>_cfg instead.
+ *             @c &sl_fe_*_audio_config from @c sl_ml_<model>_config.h instead.
  ******************************************************************************/
-[[deprecated("Use sl_ml_audio_feature_generation_frontend_init(&sl_fe_audio_<instance>_cfg) instead.")]]
+[[deprecated("Use sl_ml_audio_feature_generation_frontend_init(const sl_fe_audio_config_t *config) e.g. &sl_fe_*_audio_config from sl_ml_<model>_config.h instead of this no-argument overload.")]]
 inline sl_status_t sl_ml_audio_feature_generation_frontend_init(void)
 {
   return sl_ml_audio_feature_generation_frontend_init(sl_fe_audio_get_default_config());
@@ -80,12 +79,9 @@ extern "C" {
 #endif
 
 /***************************************************************************//**
- * @deprecated Remove calls to this function. Use @c SL_FE_* macros in
- *             @c sl_fe_audio_<instance>_config.h instead. For activity detection,
- *             call @ref sl_ml_audio_feature_generation_is_activity_detection_enabled
- *             rather than reading @c SL_ML_FRONTEND_ACTIVITY_DETECTION_ENABLE.
+ * @deprecated Remove calls to this function; values come from @c sl_ml_<model>_config.h.
  ******************************************************************************/
-__attribute__((deprecated("Remove calls to sl_ml_audio_feature_generation_load_model_settings(); use SL_FE_* macros in sl_fe_audio_<instance>_config.h instead, and use sl_ml_audio_feature_generation_is_activity_detection_enabled() instead of SL_ML_FRONTEND_ACTIVITY_DETECTION_ENABLE for activity detection.")))
+__attribute__((deprecated("Remove calls to sl_ml_audio_feature_generation_load_model_settings(); use sl_fe_*_audio_config from sl_ml_<model>_config.h.")))
 bool sl_ml_audio_feature_generation_load_model_settings(const void *tflite_flatbuffer);
 
 #ifdef __cplusplus

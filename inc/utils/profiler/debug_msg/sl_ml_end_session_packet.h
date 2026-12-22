@@ -1,5 +1,6 @@
 /***************************************************************************//**
  * @file sl_ml_end_session_packet.h
+ * @brief End-session packet encoder for the profiler debug channel.
  * @brief Define message signal to SDM to stop a capture session and gracefully release any resources.
  *******************************************************************************
  * # License
@@ -43,6 +44,7 @@
 #define TLV_MEAN_INFERENCE_TIME_MS   0x29  /* float (IEEE-754, f32, LE) */
 #if defined(SL_ML_ENABLE_ENERGY_PROFILING)
 #define TLV_ENERGY_JOULES            0x2A  /* float (IEEE-754, f32, LE) */
+
 #endif // SL_ML_ENABLE_ENERGY_PROFILING
 
 /* End Session Packet payload (starts at overall frame byte 19) */
@@ -57,7 +59,21 @@ typedef struct {
 extern "C" {
 #endif
 
-size_t build_end_session_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_end_session_info_t *end_session_info);
+/***************************************************************************//**
+ * @brief
+ *    Pack end-session summary TLVs into @p buf.
+ *
+ * @param[out] buf
+ *    Output buffer for the serialized packet; must not be NULL.
+ * @param[in] buf_len
+ *    Capacity of @p buf in bytes.
+ * @param[in] end_session_info
+ *    Aggregated session metrics; must not be NULL.
+ *
+ * @return
+ *    Total bytes written to @p buf, or 0 on encoding failure.
+ ******************************************************************************/
+size_t sli_ml_profiler_pkt_session_end(uint8_t *buf, size_t buf_len, sl_ml_profiler_end_session_info_t *end_session_info);
 
 #ifdef __cplusplus
 } // extern "C"

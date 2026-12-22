@@ -21,7 +21,7 @@
             "iar/cortex-m4",
             "iar/cortex-m33"
           ],
-          "targets": ["tflm"]
+          "targets": ["tflm", "sl_tflm"]
         }
       }
     }

@@ -1,8 +1,8 @@
-# Silicon Labs' AI/ML Extension for Simplicity SDK
+# Silicon Labs EdgeML SDK for Simplicity SDK
 
 [![Silicon Labs](./doc/images/silabs-logo.jpg)](https://www.silabs.com)
 
-The Silicon Labs AI/ML extension for [Simplicity SDK](https://github.com/SiliconLabs/simplicity_sdk) provides an application programming interface (API) to enable power-efficient hardware acceleration for artificial intelligence (AI) and machine learning (ML) applications on Silicon Labs' Series 2 and SiWx917 family of parts.
+The Silicon Labs EdgeML SDK for [Simplicity SDK](https://github.com/SiliconLabs/simplicity_sdk) provides an application programming interface (API) to enable power-efficient hardware acceleration for artificial intelligence (AI) and machine learning (ML) applications on Silicon Labs' Series 2 and SiWx917 family of parts.
 
 ## Documentation
 
@@ -11,8 +11,8 @@ The Silicon Labs AI/ML extension for [Simplicity SDK](https://github.com/Silicon
   - [Getting Started Guides](https://docs.silabs.com/machine-learning/latest/aiml-getting-started)
   - [Examples](https://docs.silabs.com/machine-learning/latest/aiml-additional-topics/sample-apps)
   - Migration Guides
-    - [AI/ML 1.x to 2.x](https://docs.silabs.com/machine-learning/latest/aiml-developers-guide/aiml-extension-setup)
-    - [AI/ML 2.x to 3.x](https://docs.silabs.com/machine-learning/latest/aiml-developers-guide/aiml-3-migration)
+    - [EdgeML SDK 1.x to 2.x](https://docs.silabs.com/machine-learning/latest/aiml-developers-guide/aiml-extension-setup)
+    - [EdgeML SDK 2.x to 3.x](https://docs.silabs.com/machine-learning/latest/aiml-developers-guide/aiml-3-migration)
   - [API Reference](https://docs.silabs.com/machine-learning/latest/aiml-reference-guide)
 - Hardware Reference
   - [EFR32xG24 Dev Kit Reference Manual](https://www.silabs.com/documents/public/reference-manuals/efr32xg24-rm.pdf)

@@ -1,13 +1,13 @@
 project_name: aiml_soc_voice_control_light_blink_sequential_efr32_micriumos
 package: aiml_app
 quality: experimental
-label: AI/ML - SoC Voice Control Light + Sine Blink sequential MicriumOS EFR32
+label: EdgeML - SoC Voice Control Light + Sine Blink sequential MicriumOS EFR32
 description: >
   This application uses a keyword spotting model to detect the spoken words "on" and "off"
   from microphone audio in a MicriumOS kernel task. When "on" is detected, the firmware
   sequentially loads a sine blink model to drive LED0 with PWM for three cycles, then
   returns to keyword spotting while keeping only one model initialized in RAM at a time.
-category: AI/ML Application
+category: EdgeML Application
 filter:
 - name: Device Type
   value: [SoC]
@@ -23,11 +23,11 @@ include:
   - path: app.h
   - path: voice_control_light.h
   - path: recognize_commands.h
+  - path: timestamp.h
 source:
 - path: app.c
 - path: voice_control_light.cc
 - path: recognize_commands.cc
-- path: config/voice_control_light_config.cc
 component:
 - id: ml_model
   instance:
@@ -61,7 +61,6 @@ component:
 - id: dma_manager
 - id: dma_channel
 config_file:
-- path: config/voice_control_light_config.h
 - path: config/compiler/blink.mlconf
   directory: tflite
   override:
@@ -92,6 +91,7 @@ config_file:
   directory: tflite
 define:
 - name: DEBUG_EFM
+#  - name: VERBOSE_BLINK_MODEL_OUTPUT_LOGS
 configuration:
 - name: SL_BOARD_ENABLE_VCOM
   value: 1
@@ -128,11 +128,15 @@ tag:
 - hardware:component:microphone
 - hardware:device:ram:128
 - hardware:device:flash:130
+- hwfilter:board:brd2601b|brd2608a|brd2608b
+- toolchain:gcc
+- toolchain:iar
+- toolchain:llvm
 sdk_extension:
 - id: aiml
   vendor: silabs
-  version: 3.0.2
+  version: 3.1.0
 sdk:
   id: simplicity_sdk
   vendor: silabs
-  version: 2026.6.2
+  version: 2026.12.0

@@ -1,12 +1,12 @@
 project_name: aiml_soc_voice_control_light_efr32_micriumos
 package: aiml_app
 quality: production
-label: AI/ML - SoC Voice Control Light MicriumOS EFR32
+label: EdgeML - SoC Voice Control Light MicriumOS EFR32
 description: >
   This application uses TensorFlow Lite for Microcontrollers to detect the spoken
   words "on" and "off" from audio data recorded on the microphone in a MicriumOS
   kernel task. The detected keywords are used to control an LED on the board.
-category: AI/ML Application
+category: EdgeML Application
 filter:
 - name: Device Type
   value: [SoC]
@@ -26,7 +26,6 @@ source:
 - path: app.c
 - path: voice_control_light.cc
 - path: recognize_commands.cc
-- path: config/voice_control_light_config.cc
 component:
 - id: ml_model
   instance:
@@ -70,7 +69,6 @@ config_file:
     component: ml_model
     file_id: ml_compiler_config
     instance: keyword_spotting_on_off_v2
-- path: config/voice_control_light_config.h
 - path: tflite_models/tflite/keyword_spotting_on_off.tflite
   directory: tflite
   unless: [device_has_mvp]
@@ -115,11 +113,15 @@ tag:
 - hardware:component:microphone
 - hardware:device:ram:128
 - hardware:device:flash:130
+- hwfilter:board:brd2601b|brd2608a|brd2608b
+- toolchain:gcc
+- toolchain:iar
+- toolchain:llvm
 sdk_extension:
 - id: aiml
   vendor: silabs
-  version: 3.0.2
+  version: 3.1.0
 sdk:
   id: simplicity_sdk
   vendor: silabs
-  version: 2026.6.2
+  version: 2026.12.0

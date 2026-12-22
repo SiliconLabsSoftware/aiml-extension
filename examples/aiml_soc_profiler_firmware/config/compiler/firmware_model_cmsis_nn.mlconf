@@ -1,0 +1,16 @@
+schema_version: 1
+
+model: firmware_model.tflite
+
+accelerator: cmsis
+
+graph_optimizer:
+  enabled: false
+
+memory_optimizer:
+  enabled: false
+
+codegen:
+  generate_op_resolver: false
+  model_parameters_header:
+    enabled: false

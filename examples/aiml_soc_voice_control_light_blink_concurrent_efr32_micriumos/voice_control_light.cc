@@ -21,7 +21,7 @@
 #include "sl_pwm_instances.h"
 #include "voice_control_light.h"
 #include "recognize_commands.h"
-#include "config/voice_control_light_config.h"
+#include "sl_ml_keyword_spotting_on_off_v2_config.h"
 #include "sl_ml_model_keyword_spotting_on_off_v2.h"
 #include "sl_ml_model_blink.h"
 #include "sl_ml_tflite_micro_model.h"
@@ -30,6 +30,8 @@
 
 #include "sl_sleeptimer.h"
 #include <cinttypes>
+#include <cstdio>
+#include "timestamp.h"
 #include "tflite_micro_model.hpp"
 
 /*******************************************************************************
@@ -103,14 +105,21 @@ static bool sinwave_step(void)
       int8_t x_quantized = x / input_tensor->params.scale + input_tensor->params.zero_point;
       input_tensor->data.int8[0] = x_quantized;
 
+      timestamp ts;
+      ts.start();
       if (sl_ml_model_run(&sl_ml_blink_model_handle) != SL_STATUS_OK) {
         sl_pwm_set_duty_cycle(&sl_pwm_led0, 0);
         return false;
       }
+      ts.stop();
 
       TfLiteTensor *output_tensor = sl_ml_blink_model_handle.output_tensor(0);
       int8_t y_quantized = output_tensor->data.int8[0];
       float y = (y_quantized - output_tensor->params.zero_point) * output_tensor->params.scale;
+
+#if defined(VERBOSE_BLINK_MODEL_OUTPUT_LOGS)
+      printf("x=%f y=%f (%.3f ms)\r\n", x, y, ts.duration_ms());
+#endif
 
       uint8_t pwm_percent = (uint8_t)(((y + 1.f)) * 50.f);
       if (pwm_percent > 100U) {
@@ -241,19 +250,18 @@ void voice_control_light_task(void *arg)
     while (1) {}
   }
 
-  if (!voice_control_light_config_load_model_settings(sl_ml_keyword_spotting_on_off_v2_model_handle.flatbuffer)) {
-    printf("Failed to load app parameters from .tflite model\n");
+  printf("  threshold=%d\r\n", sl_post_wake_audio_config.detection_threshold[0]);
+  printf("  suppression time=%d ms\r\n", sl_post_wake_audio_config.suppression_ms);
+  printf("Listening for keywords...\r\n");
+
+  if (sl_ml_audio_feature_generation_init(&sl_fe_mic_primary_audio_config) != SL_STATUS_OK) {
+    printf("Failed to init audio feature generator\n");
     while (1) {}
   }
 
-  printf("  threshold=%d\r\n", DETECTION_THRESHOLD);
-  printf("  suppression time=%d ms\r\n", SUPPRESSION_TIME_MS);
-  printf("Listening for keywords...\r\n");
-
-  sl_ml_audio_feature_generation_init(&sl_fe_audio_keyword_spotting_on_off_v2_cfg);
-
-  static RecognizeCommands static_recognizer(DETECTION_THRESHOLD,
-                                             SUPPRESSION_TIME_MS);
+  static RecognizeCommands static_recognizer(
+      static_cast<uint8_t>(sl_post_wake_audio_config.detection_threshold[0]),
+      static_cast<int32_t>(sl_post_wake_audio_config.suppression_ms));
   command_recognizer = &static_recognizer;
 
   if (sl_ml_model_init(&sl_ml_blink_model_handle) != SL_STATUS_OK) {
@@ -269,7 +277,7 @@ void voice_control_light_task(void *arg)
 
   while (1) {
     // Wait until the next inference interval.
-    OSTimeDlyHMSM(0, 0, 0, INFERENCE_INTERVAL_MS, OS_OPT_TIME_PERIODIC, &err);
+    OSTimeDlyHMSM(0, 0, 0, sl_ml_keyword_spotting_on_off_v2_model_params.latency_ms, OS_OPT_TIME_PERIODIC, &err);
     EFM_ASSERT((RTOS_ERR_CODE_GET(err) == RTOS_ERR_NONE));
 
     // Update audio features and process the latest keyword result.

@@ -1,6 +1,6 @@
 # ML Data Capture
 
-This application collects raw motion data from an IMU sensor—including accelerometer, gyroscope, and orientation readings—and logs the data to a CSV file using a Python script. It is designed for gesture recognition, motion tracking, and building datasets for machine learning applications.
+This application collects raw motion data from an IMU sensor—including accelerometer, gyroscope, and orientation readings—and logs the data to a CSV file using the host tool `sml-capture-data`. It is designed for gesture recognition, motion tracking, and building datasets for machine learning applications.
 
 ## Behavior
 
@@ -10,20 +10,21 @@ This application collects raw motion data from an IMU sensor—including acceler
   - **Gyroscope**: x, y, z (°/s or rad/s)
   - **Orientation**: pitch, roll, yaw (degrees or radians)
 - Data is streamed to the serial port in real time.
-- A Python script `main.py` which is available at `tool\data-capture` reads the serial stream and writes the data to a CSV file. For the script to run there are detailed steps on how to install venv for the python script to run. Follow the `readme.md` at `tool\data-capture` and proceed accordingly.
+- Install and run `sml-capture-data` on the host to read the J-Link IMU stream and write CSV.
+  This tool now ships from a separate package called `silabs-ml`, also known as
+  Simplicity Machine Learning Tools:
 
-### Locating the AI/ML SDK
+```console
+sml-capture-data --target-freq 100 --save --out-dir ./csv
+```
 
-1. In **Simplicity Studio**, open **Settings** → **SDKs**
-2. Select the **Simplicity SDK Suite** version you use. The suite expands to list its installed extension SDKs.
-3. Right-click **Silicon Labs AI/ML SDK** in that list → **Browse to Location**
-4. In the opened folder, go to `tool\data-capture`
+Requires Simplicity Commander (or the J-Link pack) on `PATH` so the tool can load the native J-Link library.
 
 ## Usage
 
 1. Flash the firmware to the board.
 2. Connect the board via USB and open the serial port.
-3. Run the Python script to begin logging data to a CSV file.
+3. Run `sml-capture-data` to begin logging data to a CSV file.
 4. Perform gestures or movements while data is being collected.
 
 ## Notes

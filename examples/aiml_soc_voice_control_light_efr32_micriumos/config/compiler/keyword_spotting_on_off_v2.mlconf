@@ -1,3 +1,5 @@
+schema_version: 1
+
 model: keyword_spotting_on_off_v2.tflite
 
 graph_optimizer:
@@ -5,8 +7,73 @@ graph_optimizer:
 
 memory_optimizer:
   enabled: true
-
+  
 codegen:
   model_parameters_header:
     enabled: true
-  output_format: header
+
+parameters:
+  model:
+    classes: ["on", "off", "_unknown_"]
+    latency_ms: 200
+
+  frontend:
+    mic_primary:
+      type: audio
+      sample_rate_hz: 16000
+      sample_length_ms: 1000
+      fft_length: 512
+      audio_buffer_chunk_size: 512
+      audio_buffer_size: 16384
+      audio_gain: 1
+      quantize_dynamic_scale_enable: true
+      quantize_dynamic_scale_range_db: 40.0
+      quantize_feature_range_min: 0
+      quantize_feature_range_max: 666
+      samplewise_norm_rescale: 0.0
+      samplewise_norm_mean_and_std: false
+      window:
+        size_ms: 20
+        step_size_ms: 10
+      filterbank:
+        num_channels: 68
+        upper_band_limit: 8000.0
+        lower_band_limit: 125.0
+        output_scale_shift: 0
+      noise_reduction:
+        enable_noise_reduction: true
+        smoothing_bits: 10
+        even_smoothing: 0.02500000037252903
+        odd_smoothing: 0.05999999865889549
+        min_signal_remaining: 0.029999999329447746
+      pcan_gain_control:
+        enable_pcan: false
+        strength: 0.949999988079071
+        offset: 80.0
+        gain_bits: 21
+      log_scale:
+        enable_log: true
+        scale_shift: 6
+      activity_detection:
+        enable_activation_detection: false
+        alpha_a: 0.5
+        alpha_b: 0.800000011920929
+        arm_threshold: 0.75
+        trip_threshold: 0.800000011920929
+      dc_notch_filter:
+        enable_dc_notch_filter: true
+        coefficient: 0.949999988079071
+
+  postprocessing:
+    wake:
+      type: audio
+      detection_threshold: 165
+      average_window_duration_ms: 440
+      suppression_ms: 900
+      minimum_count: 2
+      detection_threshold_count: 1
+      sensitivity: 0.5
+      ignore_underscore_labels: true
+      inference_interval_ms: 200
+      max_category_count: 32
+      max_result_count: 50

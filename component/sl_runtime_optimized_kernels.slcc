@@ -1,0 +1,70 @@
+id: sl_runtime_optimized_kernels
+package: aiml
+label: CMSIS-NN Optimized Kernels
+description: >
+  This component includes kernel implementations that are optimized for certain CPU
+  architectures using CMSIS-NN. By including this component, the optimized kernel implementations
+  will be used instead of the reference kernels.
+
+  The kernels which have optimized implementations are: add, conv, depthwise_conv,
+  fully_connected, mul, pooling and softmax. Remaining kernels fall back to using the
+  reference kernel implementations.
+category: Machine Learning|TensorFlow|Kernels
+quality: production
+documentation:
+  docset: machine-learning
+  document: aiml-reference-guide
+metadata:
+  sbom:
+    reference: tflite-micro
+provides:
+  - name: sl_runtime_optimized_kernels
+  - name: sl_runtime_kernel_implementation
+    allow_multiple: true
+  - name: sl_runtime_kernel_optimized_add
+  - name: sl_runtime_kernel_optimized_batch_matmul
+  - name: sl_runtime_kernel_optimized_conv
+  - name: sl_runtime_kernel_optimized_depthwise_conv
+  - name: sl_runtime_kernel_optimized_fully_connected
+  - name: sl_runtime_kernel_optimized_mul
+  - name: sl_runtime_kernel_optimized_pooling
+  - name: sl_runtime_kernel_optimized_maximum_minimum
+  - name: sl_runtime_kernel_optimized_pad
+  - name: sl_runtime_kernel_optimized_softmax
+  - name: sl_runtime_kernel_optimized_svdf
+  - name: sl_runtime_kernel_optimized_transpose
+  - name: sl_runtime_kernel_optimized_transpose_conv
+requires:
+  - name: cmsis_nn
+  - name: sl_runtime_tflm_model
+  - name: sl_runtime_reference_kernels
+
+include:
+  - path: compiled_model/kernels/cmsis
+    file_list:
+    - path: tflite_micro_cmsis_accelerator.hpp
+      unless:
+        - sl_runtime_accelerated_kernels
+source:
+  - path: compiled_model/kernels/cmsis/tflite_micro_cmsis_accelerator.cc
+    unless:
+        - sl_runtime_accelerated_kernels
+  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/add.cc
+  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/batch_matmul.cc
+  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/conv.cc
+  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/depthwise_conv.cc
+  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/fully_connected.cc
+  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/maximum_minimum.cc
+  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/mul.cc
+  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/pad.cc
+  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/pooling.cc
+  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/softmax.cc
+  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/svdf.cc
+  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/transpose_conv.cc
+  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/transpose.cc
+define:
+  - name: TFLITE_MICRO_CMSIS_KERNEL_REGISTRATIONS_DISABLED
+    condition:
+      - sl_runtime_accelerated_kernels
+  - name: CMSIS_NN
+    value: 1

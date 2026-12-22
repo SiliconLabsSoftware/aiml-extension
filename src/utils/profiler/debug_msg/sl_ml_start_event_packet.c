@@ -16,9 +16,11 @@
  ******************************************************************************/
 #include "sl_ml_start_event_packet.h"
 #if (SL_ML_ENABLE_PROFILER_DEBUG_MSG)
-/* Returns total packet length in bytes */
-size_t build_start_event_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_event_info_t *start_event_info, uint8_t trusted_packet_seq_id, uint8_t *track_uuid) {
-    
+/***************************************************************************//**
+ * @brief Serialize operator metadata and input shapes for a start-event packet.
+ ******************************************************************************/
+size_t sli_ml_profiler_pkt_event_start(uint8_t *buf, size_t buf_len, sl_ml_profiler_event_info_t *start_event_info, uint8_t trusted_packet_seq_id, uint8_t *track_uuid) {
+
     if (buf_len < MIN_BUFFER_LENGTH_START_EVENT_PKT) {
         return 0; // Buffer too small
     }
@@ -32,16 +34,16 @@ size_t build_start_event_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_eve
     offset += sizeof(pkt->trusted_packet_seq_id);
     /* 2. Copy track UUID */
     for (uint8_t i = 0; i < 8; ++i) {
-        pkt->track_uuid[i] = track_uuid[i];   
+        pkt->track_uuid[i] = track_uuid[i];
     }
     offset += 8;
     /* 3. Copy function name (16 bytes) */
     size_t fn_name_len = strlen(start_event_info->function_name);
-    memset(pkt->event_function_name, 0, 16); 
+    memset(pkt->event_function_name, 0, 16);
     memcpy(pkt->event_function_name, start_event_info->function_name, MIN(fn_name_len, 16));
     offset += 16;
     /* 4. Copy function line number */
-    pkt->event_function_line_num = start_event_info->line_number;  
+    pkt->event_function_line_num = start_event_info->line_number;
     offset += sizeof(pkt->event_function_line_num);
 
     /* Helper macro to add TLV safely */

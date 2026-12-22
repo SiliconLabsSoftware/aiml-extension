@@ -1,6 +1,6 @@
 /*******************************************************************************
  * @file common.h
- * @brief Deprecated redirect for aiml 3.0.1 `ml/third_party/tflm/common.h`.
+ * @brief Deprecated redirect for aiml 3.0.1 `common.h`.
  *******************************************************************************
  * # License
  * <b>Copyright 2026 Silicon Laboratories Inc. www.silabs.com</b>
@@ -17,7 +17,7 @@
 
 #pragma once
 
-#pragma message("ml/third_party/tflm/common.h is deprecated; use micro_common.h. \
+#pragma message("common.h is deprecated; use micro_common.h. \
 This header will be removed in a future release.")
 
 /* Prefixed path from root_path TFLM include so this shim resolves via this component. */

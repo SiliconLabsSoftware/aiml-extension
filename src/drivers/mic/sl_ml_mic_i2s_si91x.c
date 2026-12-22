@@ -70,7 +70,7 @@ extern RSI_UDMA_HANDLE_T udmaHandle0;
 #endif
 
 
-#define N_FRAMES_PER_CALLBACK (1024/2) 
+#define N_FRAMES_PER_CALLBACK (1024/2)
 
 typedef enum { RECEIVE_DATA, WAIT_STATE, INVALID_STATE } transfer_state_t;
 
@@ -243,7 +243,7 @@ sl_status_t sl_ml_mic_start_streaming(
   printf("SUCCESS: I2S configuration completed\n");
 
   #if defined(SL_I2S0_PERIPHERAL)
-  // For I2S0, configure interrupt masks 
+  // For I2S0, configure interrupt masks
   I2S_PERIPHERAL->CHANNEL_CONFIG[0].I2S_IMR &= ~F_RXDAM;
   I2S_PERIPHERAL->CHANNEL_CONFIG[0].I2S_IMR |= F_RXFOM;
 
@@ -455,7 +455,7 @@ void i2s_event_handler2(uint32_t event)
 
 /***************************************************************************//**
  * @brief Internal: Start a DMA receive for I2S0
- * 
+ *
  * Configures and enables the DMA channel for I2S0 RX.
  * Returns SL_STATUS_OK on success, SL_STATUS_FAIL on error.
  ******************************************************************************/

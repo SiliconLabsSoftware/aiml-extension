@@ -1,0 +1,130 @@
+project_name: aiml_ble_soc_audio_classifier_efr32_micriumos
+package: aiml_app
+quality: experimental
+label: EdgeML - BLE SoC Audio Classifier MicriumOS EFR32
+description: >
+  This application uses TensorFlow Lite for Microcontrollers to classify
+  audio data recorded on the microphone in a MicriumOS kernel task.
+  The classification is used to control LEDs on the board and transmit
+  results to a connected Bluetooth Low Energy client.
+category: EdgeML Application
+filter:
+- name: Device Type
+  value: [SoC]
+- name: MCU
+  value: [32-bit MCU]
+- name: Project Difficulty
+  value: [Advanced]
+- name: Capability
+  value: [Machine Learning]
+include:
+- path: .
+  file_list:
+  - path: app.h
+  - path: ble_audio_classifier.h
+  - path: recognize_commands.h
+source:
+- path: app.c
+- path: ble_audio_classifier.cc
+- path: bluetooth.c
+- path: recognize_commands.cc
+component:
+- id: ml_model
+  instance:
+  - pacman_v3
+- id: sl_main
+- id: memory_manager
+- id: device_init
+- id: clock_manager
+- id: cpp_support
+- id: fe_audio
+  instance:
+  - keyword_spotting_pacman_v3
+- id: printf
+- id: iostream_recommended_stream
+- id: iostream_retarget_stdio
+- id: simple_led
+  instance:
+  - led0
+  - led1
+- id: status
+- id: micriumos_kernel
+- id: power_manager
+- id: sleeptimer
+- id: dma_manager
+- id: dma_channel
+- id: bluetooth_stack
+- id: bluetooth_feature_gatt_server
+- id: bluetooth_feature_legacy_advertiser
+- id: bluetooth_feature_connection
+- id: bluetooth_feature_connection_role_peripheral
+- id: bluetooth_feature_system
+- id: gatt_configuration
+- id: bluetooth_on_demand_start
+- id: rail_util_pti
+- id: component_catalog
+config_file:
+- path: config/compiler/pacmanv3.mlconf
+  directory: tflite
+  override:
+    component: ml_model
+    file_id: ml_compiler_config
+    instance: pacman_v3
+- path: config/audio_classifier_config.h
+- path: tflite_models/tflite/keyword_spotting_pacman_v3.tflite
+  directory: tflite
+- path: config/btconf/gatt_configuration.btconf
+  directory: btconf
+  override:
+    component: gatt_configuration
+    file_id: gatt_configuration_file_id
+define:
+- name: DEBUG_EFM
+  # Uncomment next line to enable verbose model output logging.
+  # - name: VERBOSE_MODEL_OUTPUT_LOGS
+configuration:
+- name: SL_BOARD_ENABLE_VCOM
+  value: 1
+- name: SL_BOARD_ENABLE_SENSOR_MICROPHONE
+  value: 1
+- name: SL_IOSTREAM_USART_VCOM_CONVERT_BY_DEFAULT_LF_TO_CRLF
+  value: 1
+  condition: [iostream_usart]
+- name: SL_IOSTREAM_UART_VCOM_CONVERT_BY_DEFAULT_LF_TO_CRLF
+  value: 1
+  condition: [iostream_uart]
+- name: SL_HEAP_SIZE
+  value: 0x2000
+- name: SL_SIMPLE_LED_LED1_PIN
+  value: 14
+  condition: [brd2204a]
+- name: SL_MVP_OPTIMIZE_SPEED
+  value: 1
+  condition: [device_has_mvp]
+- name: SL_BT_CONFIG_BUFFER_SIZE
+  value: 20000
+toolchain_settings:
+- option: gcc_compiler_option
+  value: "-mfp16-format=ieee"
+- option: gcc_linker_option
+  value: "-u _printf_float"
+readme:
+- path: readme.md
+ui_hints:
+  highlight: readme.md
+tag:
+- hardware:component:led:2+
+- hardware:component:microphone
+- hardware:device:ram:128
+- hardware:device:flash:130
+- hardware:rf:band:2400
+- hwfilter:board:brd2601b
+- toolchain:gcc
+sdk_extension:
+- id: aiml
+  vendor: silabs
+  version: 3.1.0
+sdk:
+  id: simplicity_sdk
+  vendor: silabs
+  version: 2026.12.0

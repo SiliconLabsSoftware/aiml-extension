@@ -1,11 +1,11 @@
 project_name: aiml_soc_magic_wand_efr32
 package: aiml_app
 quality: production
-label: AI/ML - SoC Magic Wand EFR32
+label: EdgeML - SoC Magic Wand EFR32
 description: >
   This application demonstrates a model trained to recognize various hand gestures
   with an accelerometer. The detected gestures are printed to the serial port.
-category: AI/ML Application
+category: EdgeML Application
 filter:
 - name: Device Type
   value: [SoC]
@@ -82,6 +82,10 @@ tag:
 - hardware:component:imu
 - hardware:device:ram:40
 - hardware:device:flash:100
+- hwfilter:board:brd2601b|brd2608a|brd2608b
+- toolchain:gcc
+- toolchain:iar
+- toolchain:llvm
 readme:
 - path: readme.md
 ui_hints:
@@ -98,8 +102,8 @@ config_file:
 sdk_extension:
 - id: aiml
   vendor: silabs
-  version: 3.0.2
+  version: 3.1.0
 sdk:
   id: simplicity_sdk
   vendor: silabs
-  version: 2026.6.2
+  version: 2026.12.0

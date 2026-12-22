@@ -18,10 +18,16 @@
 #define MODEL_PROFILER_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+/***************************************************************************//**
+ * @brief Return M4 SoC core clock frequency in Hz (`system_clocks.soc_clock`).
+ ******************************************************************************/
+uint32_t model_profiler_get_cpu_clock_frequency_hz(void);
 
 bool model_profiler_init(void);
 void model_profiler_process_action(void);

@@ -18,86 +18,82 @@
 #ifndef SL_ML_IMAGE_FEATURE_GENERATION_CONFIG_H
 #define SL_ML_IMAGE_FEATURE_GENERATION_CONFIG_H
 
+#pragma message("sl_ml_image_feature_generation_config.h is deprecated. \
+Do not include this header in new code; it is kept only so upgraded applications still build and will be removed in a future release. \
+Use sl_fe_video_config_t from the auto-generated sl_ml_<model>_config.h (e.g. sl_fe_cam_primary_video_config) and sl_ml_image_feature_generation_init().")
+
 #include <stdbool.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-extern float SL_TFLITE_MODEL_IMAGE_SAMPLEWISE_NORM_RESCALE;
-extern int   SL_TFLITE_MODEL_IMAGE_SAMPLEWISE_NORM_MEAN_AND_STD;
-
-
-// <<< Use Configuration Wizard in Context Menu >>>
-
-// <q SL_ML_IMAGE_FEATURE_GENERATION_MANUAL_CONFIG_ENABLE> Enable Manual Frontend Configurations
-// <i> Enable manual configuration of the Frontend
-// <i> This may overwrite settings that are already embedded in
-// <i> a .tflite file.
-// <i> Default: 0
-#define SL_ML_IMAGE_FEATURE_GENERATION_MANUAL_CONFIG_ENABLE            0
-
-// <<< end of configuration section >>>
-/*******************************************************************************
- *******************   MANUAL / RUNTIME CONFIGURATIONS   ***********************
+/***************************************************************************//**
+ * @deprecated Remove calls to this function; use @c sl_fe_video_config_t from the
+ *             auto-generated @c sl_ml_<model>_config.h and call
+ *             @c sl_ml_image_feature_generation_init().
  ******************************************************************************/
-#if (SL_ML_IMAGE_FEATURE_GENERATION_MANUAL_CONFIG_ENABLE == 0)
-
-// Use image preprocessing options loaded from the model flatbuffer at runtime
-#define SL_ML_IMAGE_FEATURE_GENERATION_SAMPLEWISE_NORM_RESCALE          SL_TFLITE_MODEL_IMAGE_SAMPLEWISE_NORM_RESCALE
-#define SL_ML_IMAGE_FEATURE_GENERATION_SAMPLEWISE_NORM_MEAN_AND_STD     SL_TFLITE_MODEL_IMAGE_SAMPLEWISE_NORM_MEAN_AND_STD
-
-#else
-
-#define SL_ML_IMAGE_FEATURE_GENERATION_SAMPLEWISE_NORM_RESCALE          0.0f
-#define SL_ML_IMAGE_FEATURE_GENERATION_SAMPLEWISE_NORM_MEAN_AND_STD     1
-#endif
-
-/*******************************************************************************
- *******************   MANUAL CONFIGURATIONS   ************************
- ******************************************************************************/
-
-// <q SL_ML_IMAGE_CROP_USE_LUT> Use a pre-computed crop look-up table
-// <i> When enabled (1), a static uint16_t LUT is allocated and filled once
-// <i> at init to map model-input pixels to camera-image pixels (fast, costs
-// <i> MODEL_INPUT_WIDTH * MODEL_INPUT_HEIGHT * 2 bytes of RAM).
-// <i> When disabled (0), the crop offset is computed on-the-fly per frame
-// <i> with nested row/col loops (saves RAM, negligible CPU overhead).
-// <i> Default: 1
-#define SL_ML_IMAGE_CROP_USE_LUT                                      1
-
-// <o> Ping pong buffer count
-// <i> Default: 2
-#define SL_ML_IMAGE_BUFFER_COUNT                                      2
-
-// <o> Default Image width
-// <i> Size of image width in pixels
-// <i> Default: 160
-#define SL_ML_CAM_IMAGE_WIDTH                                        160
-
-// <o> Default Image height
-// <i> Size of image height in pixels
-// <i> Default: 120
-#define SL_ML_CAM_IMAGE_HEIGHT                                        120
-
-// <o> Default model input width for model input
-// <i> Size of image width in pixels
-// <i> Default: 160
-#define SL_ML_MODEL_INPUT_WIDTH                                        160
-
-// <o> Default model input height for model input
-// <i> Size of image height in pixels
-// <i> Default: 120
-#define SL_ML_MODEL_INPUT_HEIGHT                                        120
-
-// <o> Default threshold for image mean
-// <i> If image mean is < threshold skip detection
-// <i> Default: 0
-#define SL_ML_IMAGE_MEAN_THRESHOLD                                        0
-
-bool sl_ml_image_feature_generation_load_model_settings(const void* tflite_flatbuffer);
+__attribute__((deprecated("Remove calls to sl_ml_image_feature_generation_load_model_settings(); use sl_fe_video_config_t from the auto-generated sl_ml_<model>_config.h (e.g. sl_fe_cam_primary_video_config) and call sl_ml_image_feature_generation_init().")))
+static inline bool sl_ml_image_feature_generation_load_model_settings(const void *tflite_flatbuffer)
+{
+  (void)tflite_flatbuffer;
+  return true;
+}
 
 #ifdef __cplusplus
+}
+#endif
+
+#include "sl_status.h"
+#include "sl_ml_parameter_types.h"
+#include "sl_ml_image_feature_generation.h"
+
+/***************************************************************************//**
+ * @brief
+ *    Fixed default video frontend for upgraded applications only.
+ *
+ * @details
+ *    New code should use @c sl_fe_video_config_t from auto-generated
+ *    @c sl_ml_<model>_config.h.
+ ******************************************************************************/
+static inline const sl_fe_video_config_t *sl_fe_video_get_default_config(void)
+{
+  static const sl_fe_video_config_t sli_default_video_config = {
+    .type = SL_ML_PARAMETER_TYPE_VIDEO,
+    .camera_image_width = 160,
+    .camera_image_height = 120,
+    .camera_image_channels = 3,
+    .color_space = SL_ML_COLOR_SPACE_RGB,
+    .resize_type = SL_ML_RESIZE_TYPE_CROP,
+    .model_input_width = 160,
+    .model_input_height = 120,
+    .manual_config_enable = false,
+    .samplewise_norm_rescale = 0.0f,
+    .samplewise_norm_mean_and_std = 0,
+    .crop_use_lut = true,
+    .buffer_count = 2,
+    .mean_threshold = 0,
+  };
+  return &sli_default_video_config;
+}
+
+#ifndef __cplusplus
+__attribute__((deprecated("Use sl_ml_image_feature_generation_init(&sl_fe_cam_primary_video_config from sl_ml_<model>_config.h) instead; the no-argument form loads built-in defaults from the deprecated config header.")))
+static inline sl_status_t sli_ml_image_feature_generation_init_default(void)
+{
+  return sl_ml_image_feature_generation_init(sl_fe_video_get_default_config());
+}
+
+#define sl_ml_image_feature_generation_init() \
+  sli_ml_image_feature_generation_init_default()
+#else
+/***************************************************************************//**
+ * @deprecated Use sl_ml_image_feature_generation_init(&sl_fe_cam_primary_video_config) instead.
+ ******************************************************************************/
+[[deprecated("Use sl_ml_image_feature_generation_init(&sl_fe_cam_primary_video_config from sl_ml_<model>_config.h) instead; this overload loads built-in defaults from the deprecated config header.")]]
+inline sl_status_t sl_ml_image_feature_generation_init(void)
+{
+  return sl_ml_image_feature_generation_init(sl_fe_video_get_default_config());
 }
 #endif
 

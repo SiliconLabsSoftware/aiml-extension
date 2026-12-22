@@ -1,0 +1,45 @@
+id: ml_profiler_tflm_base
+package: aiml
+label: ML profiler TFLM base
+description: >
+  TFLM base interpreter integration for the ML profiler.
+category: Machine Learning|Model Profiler
+quality: production
+documentation:
+  docset: machine-learning
+  document: simplicity-machine-learning-guide/profiler
+metadata:
+  sbom:
+    license: MSLA
+provides:
+  - name: ml_profiler_tflm
+requires:
+  - name: cpp_support
+  - name: component_catalog
+include:
+  - path: inc/utils/profiler
+    file_list:
+      - path: sl_ml_profiler_tflm.h
+      - path: sl_ml_profiler_tflm_base.h
+      - path: sl_ml_profiler_interpreter.h
+source:
+  - path: src/utils/profiler/sl_ml_profiler_tflm.cc
+  - path: src/utils/profiler/sl_ml_profiler_tflm_base.cc
+toolchain_settings:
+  - option: gcc_compiler_option
+    value: -Wno-unused-parameter # TF_LITE_REMOVE_VIRTUAL_DELETE stub in TFLM / autogen op resolvers
+    condition:
+      - device_series_3
+  - option: llvm_compiler_option
+    value: -Wno-unused-parameter
+    condition:
+      - device_series_3
+  - option: iar_compiler_option
+    value: --diag_suppress=Pe550 # unused parameter in TF_LITE_REMOVE_VIRTUAL_DELETE (TFLM)
+    condition:
+      - device_series_3
+template_contribution:
+  - name: component_catalog
+    value: ml_profiler_tflm_base
+ui_hints:
+  visibility: never

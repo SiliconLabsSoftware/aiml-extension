@@ -20,8 +20,8 @@
 
 #include <cstdint>
 
-#include "micro_common.h"
-#include "micro_log.h"
+#include "tensorflow/lite/c/common.h"
+#include "tensorflow/lite/micro/micro_log.h"
 
 constexpr int kMaxCategoryCount = 4;
 extern const char* kCategoryLabels[kMaxCategoryCount];

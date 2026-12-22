@@ -6,14 +6,15 @@ description: >
   architectures using CMSIS-NN. By including this component, the optimized kernel implementations
   will be used instead of the reference kernels.
 
-  The kernels which have optimized implementations are: add, conv, depthwise_conv,
-  fully_connected, mul, pooling and softmax. Remaining kernels fall back to using the
-  reference kernel implementations.
+  The kernels which have optimized implementations are: add, batch_matmul, conv,
+  depthwise_conv, fully_connected, maximum_minimum, mul, pad, pooling, softmax,
+  svdf, transpose, transpose_conv and unidirectional_sequence_lstm. Remaining
+  kernels fall back to using the reference kernel implementations.
 category: Machine Learning|TensorFlow|Kernels
 quality: production
 documentation:
   docset: machine-learning
-  document: aiml-reference-guide
+  document: aiml-fundamentals
 metadata:
   sbom:
     reference: tflite-micro
@@ -26,45 +27,47 @@ provides:
   - name: tensorflow_kernel_optimized_conv
   - name: tensorflow_kernel_optimized_depthwise_conv
   - name: tensorflow_kernel_optimized_fully_connected
-  - name: tensorflow_kernel_optimized_mul
-  - name: tensorflow_kernel_optimized_pooling
   - name: tensorflow_kernel_optimized_maximum_minimum
+  - name: tensorflow_kernel_optimized_mul
   - name: tensorflow_kernel_optimized_pad
+  - name: tensorflow_kernel_optimized_pooling
   - name: tensorflow_kernel_optimized_softmax
   - name: tensorflow_kernel_optimized_svdf
   - name: tensorflow_kernel_optimized_transpose
   - name: tensorflow_kernel_optimized_transpose_conv
+  - name: tensorflow_kernel_optimized_unidirectional_sequence_lstm
 requires:
   - name: cmsis_nn
-  - name: tensorflow_lite_micro_model
   - name: tensorflow_lite_micro_reference_kernels
-
-include:
-  - path: compiled_model/kernels/cmsis
-    file_list:
-    - path: tflite_micro_cmsis_accelerator.hpp
-      unless:
-        - tensorflow_lite_micro_accelerated_kernels
+root_path: third_party/tflite-micro/tensorflow/lite/micro/kernels/cmsis_nn
 source:
-  - path: compiled_model/kernels/cmsis/tflite_micro_cmsis_accelerator.cc
+  - path: add.cc
     unless:
-        - tensorflow_lite_micro_accelerated_kernels
-  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/add.cc
-  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/batch_matmul.cc
-  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/conv.cc
-  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/depthwise_conv.cc
-  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/fully_connected.cc
-  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/maximum_minimum.cc
-  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/mul.cc
-  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/pad.cc
-  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/pooling.cc
-  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/softmax.cc
-  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/svdf.cc
-  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/transpose_conv.cc
-  - path: compiled_model/third_party/tflite_micro/tensorflow/lite/micro/kernels/cmsis_nn/transpose.cc
+      - tensorflow_kernel_accelerated_add
+  - path: batch_matmul.cc
+  - path: conv.cc
+    unless:
+      - tensorflow_kernel_accelerated_conv
+  - path: depthwise_conv.cc
+    unless:
+      - tensorflow_kernel_accelerated_depthwise_conv
+  - path: fully_connected.cc
+    unless:
+      - tensorflow_kernel_accelerated_fully_connected
+  - path: maximum_minimum.cc
+  - path: mul.cc
+    unless:
+      - tensorflow_kernel_accelerated_mul
+  - path: pad.cc
+  - path: pooling.cc
+    unless:
+      - tensorflow_kernel_accelerated_pooling
+  - path: softmax.cc
+  - path: svdf.cc
+  - path: transpose.cc
+  - path: transpose_conv.cc
+    unless:
+      - tensorflow_kernel_accelerated_transpose_conv
+  - path: unidirectional_sequence_lstm.cc
 define:
-  - name: TFLITE_MICRO_CMSIS_KERNEL_REGISTRATIONS_DISABLED
-    condition:
-      - tensorflow_lite_micro_accelerated_kernels
-  - name: CMSIS_NN
-    value: 1
+  - name: "CMSIS_NN"

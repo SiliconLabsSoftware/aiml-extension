@@ -19,30 +19,30 @@ This file has been modified by Silicon Labs.
 #include <stdio.h>
 
 void NoiseReductionFillConfigWithDefaults(struct NoiseReductionConfig* config) {
-  config->enable_noise_reduction = 1;
   config->smoothing_bits = 10;
   config->even_smoothing = 0.025;
   config->odd_smoothing = 0.06;
   config->min_signal_remaining = 0.05;
+  config->enable_noise_reduction = 1;
 }
 
 int NoiseReductionPopulateState(const struct NoiseReductionConfig* config,
                                 struct NoiseReductionState* state,
                                 int num_channels) {
-
-  state->enable_noise_reduction = config->enable_noise_reduction;
-  if (!state->enable_noise_reduction) {
-    return 1;
-  }
   state->smoothing_bits = config->smoothing_bits;
   state->odd_smoothing = config->odd_smoothing * (1 << kNoiseReductionBits);
   state->even_smoothing = config->even_smoothing * (1 << kNoiseReductionBits);
   state->min_signal_remaining =
       config->min_signal_remaining * (1 << kNoiseReductionBits);
   state->num_channels = num_channels;
+
+  state->enable_noise_reduction = config->enable_noise_reduction;
+  if (!state->enable_noise_reduction) {
+    return 1;
+  }
   state->estimate = calloc(state->num_channels, sizeof(*state->estimate));
   if (state->estimate == NULL) {
-    printf("Failed to alloc estimate buffer\n");
+    fprintf(stderr, "Failed to alloc estimate buffer\n");
     return 0;
   }
   return 1;

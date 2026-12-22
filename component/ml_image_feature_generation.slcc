@@ -9,7 +9,7 @@ category: Machine Learning|Feature Generator
 quality: production
 documentation:
   docset: machine-learning
-  document: aiml-reference-guide
+  document: aiml-reference-guide/ml-image-feature-generation
 metadata:
   sbom:
     license: MSLA
@@ -26,13 +26,16 @@ requires:
   - name: arducam
   - name: sl_common
   - name: jlink_stream
+  - name: memory_manager
 config_file:
   - path: config/features/image/sl_ml_image_feature_generation_config.h
 include:
   - path: inc/features/image
     file_list:
       - path: sl_ml_image_feature_generation.h
+  - path: feature_generator
+    file_list:
+      - path: sl_ml_parameter_types.h
 source:
   - path: src/features/image/sl_ml_image_feature_generation.cc
   - path: src/features/image/sl_ml_image_feature_generation_init.cc
-  - path: config/features/image/sl_ml_image_feature_generation_config.cc

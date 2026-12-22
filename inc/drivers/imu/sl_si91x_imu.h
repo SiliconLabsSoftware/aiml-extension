@@ -414,7 +414,7 @@ void sl_imu_dcm_rotate(float dcm[3][3], float ang[3]);
  *    An array containing the Euler angles
  ******************************************************************************/
 void sl_imu_dcm_get_angles(float dcm[3][3], float ang[3]);
-/** @} */ //Direction cosine matrix funtions
+/** @} */ //Direction cosine matrix functions
 
 /***************************************************************************//**
  * @brief

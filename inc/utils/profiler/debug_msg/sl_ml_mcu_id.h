@@ -1,5 +1,6 @@
 /***************************************************************************//**
  * @file sl_ml_mcu_id.h
+ * @brief MCU identifiers for profiler session packets.
  * @brief Defines MCU IDs.
  *******************************************************************************
  * # License
@@ -21,7 +22,7 @@
 #include "string.h"
 /**
  * @brief Enumeration of supported MCU types.
- * 
+ *
  * Used for identifying the processing core on a part for the start session packet.
  */
 typedef enum {
@@ -30,6 +31,16 @@ typedef enum {
     SL_ML_MCU_ID_INVALID        = 0xFF,
 } sl_ml_mcu_id_t;
 
+/***************************************************************************//**
+ * @brief
+ *    Short name string for @p id in start-session TLVs.
+ *
+ * @param[in] id
+ *    MCU id encoded in session metadata.
+ *
+ * @return
+ *    Human-readable MCU name, or `"none"` when @p id is invalid.
+ ******************************************************************************/
 static inline const char* map_mcu_id(sl_ml_mcu_id_t id) {
     switch (id) {
         case SL_ML_MCU_ID_ARM_CORTEX_M33: return "Cortex-M33";

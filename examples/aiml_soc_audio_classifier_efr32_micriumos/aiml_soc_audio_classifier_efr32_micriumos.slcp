@@ -1,12 +1,12 @@
 project_name: aiml_soc_audio_classifier_efr32_micriumos
 package: aiml_app
 quality: production
-label: AI/ML - SoC Audio Classifier MicriumOS EFR32
+label: EdgeML - SoC Audio Classifier MicriumOS EFR32
 description: >
   This application uses TensorFlow Lite for Microcontrollers to classify
   audio data recorded on the microphone in a MicriumOS kernel task.
   The classification is used to control a LED on the board.
-category: AI/ML Application
+category: EdgeML Application
 filter:
 - name: Device Type
   value: [SoC]
@@ -26,7 +26,6 @@ source:
 - path: app.c
 - path: audio_classifier.cc
 - path: recognize_commands.cc
-- path: config/audio_classifier_config.cc
 component:
 - id: ml_model
   instance:
@@ -79,6 +78,8 @@ config_file:
   condition: [device_has_mvp]
 define:
 - name: DEBUG_EFM
+  # Uncomment next line to enable verbose model output logging.
+- name: VERBOSE_MODEL_OUTPUT_LOGS
 configuration:
 - name: SL_BOARD_ENABLE_VCOM
   value: 1
@@ -118,11 +119,15 @@ tag:
 - hardware:component:microphone
 - hardware:device:ram:128
 - hardware:device:flash:130
+- hwfilter:board:brd2601b|brd2608a|brd2608b
+- toolchain:gcc
+- toolchain:iar
+- toolchain:llvm
 sdk_extension:
 - id: aiml
   vendor: silabs
-  version: 3.0.2
+  version: 3.1.0
 sdk:
   id: simplicity_sdk
   vendor: silabs
-  version: 2026.6.2
+  version: 2026.12.0

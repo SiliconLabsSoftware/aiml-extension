@@ -18,8 +18,10 @@
 #include "sl_ml_profiler_debug_channel.h"
 #if (SL_ML_ENABLE_PROFILER_DEBUG_MSG)
 #include "sl_ml_end_track_packet.h"
-/* Returns total packet length in bytes */
-size_t build_end_track_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_end_track_info_t *end_track_info, uint8_t *track_uuids, uint8_t track_id_index) {
+/***************************************************************************//**
+ * @brief Build end-track packet closing the track selected by @p track_id_index.
+ ******************************************************************************/
+size_t sli_ml_profiler_pkt_track_end(uint8_t *buf, size_t buf_len, sl_ml_profiler_end_track_info_t *end_track_info, uint8_t *track_uuids, uint8_t track_id_index) {
     if (buf_len < BUF_LEN_END_TRACK_PKT) {
         return 0; // Buffer too small
     }
@@ -31,7 +33,7 @@ size_t build_end_track_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_end_t
     offset = sizeof(pkt->profiler_msg_id);
     /* 2. Copy track UUID */
     for (uint8_t i = 0; i < SL_ML_TRACK_UUID_BYTES; ++i) {
-        pkt->track_uuid[i] = track_uuids[track_id_index * SL_ML_TRACK_UUID_BYTES + i];   
+        pkt->track_uuid[i] = track_uuids[track_id_index * SL_ML_TRACK_UUID_BYTES + i];
     }
     offset += SL_ML_TRACK_UUID_BYTES;
     /* 3. Add processor_id from counter or processor core */

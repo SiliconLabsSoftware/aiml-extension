@@ -91,4 +91,15 @@ upgrade:
              with the matching SL_FE_* macros in sl_fe_audio_<instance>_config.h.
 
           <instance> is the name chosen for each fe_audio component instance.
+
+          Note: AIML 3.1.0 still ships a deprecated sl_ml_audio_feature_generation_config.h
+          compatibility shim so upgraded projects continue to build; migrate off it.
         status: user_verification
+  - sdk:
+      id: aiml
+      version: 3.1.0
+    component:
+      - script: scripts/upgrade_add_iostream_vuart_si91x.lua
+        description: |
+          Re-add IO Stream VUART on SiWx91x when SDK 2026.12 stops autoselecting it
+          (required for platform_core iostream / TFLM debug logging).

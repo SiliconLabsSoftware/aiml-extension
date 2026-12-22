@@ -1,8 +1,8 @@
 project_name: aiml_wifi_soc_voice_control_light_siwg917_freertos
 package: aiml_app
 quality: experimental
-label: AI/ML - SoC Wi-Fi Voice Control Light for SiWG917 (FreeRTOS)
-category: AI/ML Application
+label: EdgeML - SoC Wi-Fi Voice Control Light SiWG917 (FreeRTOS)
+category: EdgeML Application
 description: |
   This application uses TensorFlow Lite for Microcontrollers on SiWx917 with Wi-Fi
   and FreeRTOS to detect the spoken words "on" and "off" from microphone audio.
@@ -22,7 +22,6 @@ source:
 - path: app_ml_bridge.cc
 - path: voice_control_light.cc
 - path: recognize_commands.cc
-- path: config/audio_classifier_config.cc
 include:
 - path: .
   file_list:
@@ -35,6 +34,8 @@ include:
 define:
 - name: SUPPORT_CPLUSPLUS
   value: 1
+  # Uncomment next line to enable verbose model output logging.
+  # - name: VERBOSE_MODEL_OUTPUT_LOGS
 component:
 - id: ml_model
   instance:
@@ -45,7 +46,7 @@ component:
 - id: freertos
 - id: freertos_heap_4
 - id: syscalls
-- id: wiseconnect_common
+  #- id: si91x_memory_default_config
 - id: wifi
 - id: sl_si91x_mem_pool_buffers
   requires:
@@ -69,6 +70,10 @@ component:
 - id: fe_audio
   instance:
   - keyword_spotting_on_off_v3
+  #- id: MEMORY_MCU_ADVANCED_WIRELESS_BASIC
+- id: iostream_uart_si91x
+  instance:
+  - vcom
 toolchain_settings:
 - option: gcc_compiler_option
   value: -Wall -Werror
@@ -88,8 +93,6 @@ toolchain_settings:
   value: -Wno-vla-cxx-extension
 - option: llvm_compiler_option
   value: -Wno-missing-designated-field-initializers
-- option: llvm_compiler_option   #TODO: remove this suppression after fix from platform
-  value: -Wno-non-literal-null-conversion
 - option: gcc_compiler_option
   value: "-mfp16-format=ieee"
 configuration:
@@ -138,14 +141,18 @@ ui_hints:
     focus: true
 post_build:
 - path: ../util/postbuild_profile/wiseconnect_soc.slpb
+tag:
+- hwfilter:board:brd2605a|brd2605b
+- toolchain:gcc
+- toolchain:llvm
 sdk_extension:
 - id: aiml
   vendor: silabs
-  version: 3.0.2
+  version: 3.1.0
 - id: wiseconnect3_sdk
   vendor: silabs
-  version: 4.1.2
+  version: 4.2.0
 sdk:
   id: simplicity_sdk
   vendor: silabs
-  version: 2026.6.2
+  version: 2026.12.0

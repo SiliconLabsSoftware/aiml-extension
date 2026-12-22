@@ -23,6 +23,9 @@ import platform
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
+
+import yaml
 
 OS_MAPPING = {
     "windows": "win",
@@ -124,15 +127,101 @@ def run_generate(input_dir: Path, output_dir: Path, part_number: str) -> None:
             sys.exit(1)
 
 
-def run_upgrade(result_file: Path) -> None:
-    """Write placeholder upgrade results.
+def _discover_mlconf_files(temp_dir: Path) -> list[Path]:
+    resolved = temp_dir.expanduser().resolve()
+    if not resolved.is_dir():
+        logging.warning("upgrade temp dir is not a directory: %s", resolved)
+        return []
+    return sorted(resolved.rglob("*.mlconf"))
+
+
+def _write_upgrade_results(result_file: Path, entries: list[dict[str, str]]) -> None:
+    result_file.parent.mkdir(parents=True, exist_ok=True)
+    payload: dict[str, Any] = {"upgrade_results": entries}
+    result_file.write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8")
+
+
+def run_upgrade(temp_dir: Path, result_file: Path) -> None:
+    """Migrate project `.mlconf` files via bundled `sml migrate`.
 
     Inputs:
+        temp_dir (Path): Staged project content from SLC ``uc_upgrade``.
         result_file (Path): YAML path Studio expects for upgrade results.
     """
-    text = "upgrade_results:\n- message: No upgrade action taken. You may have to regenerate the project.\n  status: nothing\n"
-    result_file.parent.mkdir(parents=True, exist_ok=True)
-    result_file.write_text(text, encoding="utf-8")
+    sml = get_sml_executable()
+    mlconfs = _discover_mlconf_files(temp_dir)
+    entries: list[dict[str, str]] = []
+
+    if not mlconfs:
+        entries.append(
+            {
+                "message": "No .mlconf files found for ml_compiler upgrade.",
+                "status": "nothing",
+            }
+        )
+        _write_upgrade_results(result_file, entries)
+        return
+
+    mlconf_paths = [str(p.resolve()) for p in mlconfs]
+    cmd = [sml, "migrate", "--no-backup", *mlconf_paths]
+    logging.info("Running: %s", " ".join(cmd))
+    completed = subprocess.run(cmd, capture_output=True, text=True)
+    stdout = (completed.stdout or "").strip()
+    stderr = (completed.stderr or "").strip()
+    any_failed = completed.returncode != 0
+    any_migrated = False
+    if any_failed:
+        if stderr:
+            detail = stderr
+        elif stdout:
+            detail = stdout
+        else:
+            detail = "sml migrate failed"
+        entries.append(
+            {
+                "message": detail,
+                "status": "user_verification",
+            }
+        )
+        entries.append(
+            {
+                "message": (
+                    "One or more .mlconf files could not be migrated automatically. "
+                    "Review the project's .mlconf files (for example under "
+                    "config/compiler/ or next to .tflite in config/tflite/) and "
+                    "regenerate the project."
+                ),
+                "status": "user_verification",
+            }
+        )
+    elif stdout:
+        any_migrated = True
+        for line in stdout.splitlines():
+            text = line.strip()
+            if text:
+                entries.append({"message": text, "status": "automatic"})
+    else:
+        entries.append(
+            {
+                "message": (
+                    f"All {len(mlconfs)} .mlconf file(s) already match the current schema."
+                ),
+                "status": "nothing",
+            }
+        )
+
+    if any_migrated:
+        entries.append(
+            {
+                "message": (
+                    "mlconf schema updated. Regenerate the project to refresh "
+                    "compiler outputs."
+                ),
+                "status": "automatic",
+            }
+        )
+
+    _write_upgrade_results(result_file, entries)
 
 
 def _parse_args() -> argparse.Namespace:
@@ -188,7 +277,10 @@ def main():
             format=log_format,
             datefmt=log_date_format,
         )
-        run_upgrade(Path(args.result_file).expanduser().resolve())
+        run_upgrade(
+            args.temp_dir.expanduser().resolve(),
+            Path(args.result_file).expanduser().resolve(),
+        )
 
 
 if __name__ == "__main__":

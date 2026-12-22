@@ -1,4 +1,4 @@
-# Silicon Labs AI/ML SDK Extension Licensing Terms
+# Silicon Labs EdgeML SDK Extension Licensing Terms
 
 Source code in this SDK is licensed to you under the terms of a default license
 from Silicon Laboratories Inc. This default license and exceptions to this

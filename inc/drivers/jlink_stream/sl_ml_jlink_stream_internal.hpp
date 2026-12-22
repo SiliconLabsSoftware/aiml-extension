@@ -15,7 +15,7 @@
  *
  ******************************************************************************/
 
-#pragma once 
+#pragma once
 
 #include <stdint.h>
 #include <stdbool.h>
@@ -27,14 +27,14 @@
  *
  * @param[out] trigger_address_ptr
  *  Pointer holding address Software Trigger Interrupt Register (STIR)
- *  within the Nested Vectored Interrupt Controller (NVIC) 
- * 
+ *  within the Nested Vectored Interrupt Controller (NVIC)
+ *
  * @param[out] trigger_value_ptr
  *  Pointer holding value to Interrupt Request.
- * 
+ *
  * @param[in] context_address
  *  Pointer holding context address.
- * 
+ *
  ******************************************************************************/
 void slx_ml_jlink_stream_internal_init(uint32_t *trigger_address_ptr, uint32_t *trigger_value_ptr, uint32_t context_address);
 
@@ -44,8 +44,6 @@ void slx_ml_jlink_stream_internal_init(uint32_t *trigger_address_ptr, uint32_t *
  *
  * @param[in] enabled
  *  Boolean value to set interrupt.
- * 
+ *
  ******************************************************************************/
 void slx_ml_jlink_stream_set_interrupt_enabled(bool enabled);
-
-

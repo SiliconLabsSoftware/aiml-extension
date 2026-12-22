@@ -17,20 +17,32 @@
 
 #include "recognize_commands.h"
 
+#include "sl_component_catalog.h"
+
 #include <cstdio>
 #include <limits>
 
+#if defined(SL_CATALOG_ML_MODEL_KEYWORD_SPOTTING_ON_OFF_V2_PRESENT)
+#define KWS_V2_MODEL
+#endif
+
 // Labels used by the Voice Control tflite model
-// 0 - on
-// 1 - off
-// 2 - unknown
-// 3 - background
+#ifdef KWS_V2_MODEL
+// 0 - on, 1 - off, 2 - unknown
+const char* kCategoryLabels[kMaxCategoryCount] = {
+  "on",
+  "off",
+  "unknown",
+};
+#else
+// 0 - on, 1 - off, 2 - unknown, 3 - background
 const char* kCategoryLabels[kMaxCategoryCount] = {
   "on",
   "off",
   "unknown",
   "background",
 };
+#endif
 
 RecognizeCommands::RecognizeCommands(uint8_t detection_threshold,
                                    int32_t suppression_ms)
@@ -38,7 +50,11 @@ RecognizeCommands::RecognizeCommands(uint8_t detection_threshold,
   suppression_ms_(suppression_ms),
   previous_results_()
 {
-  previous_top_label_index_ = 3; // "background"
+#ifdef KWS_V2_MODEL
+  previous_top_label_index_ = 2; // _unknown_
+#else
+  previous_top_label_index_ = 3; // _silence_ / background
+#endif
   previous_top_label_time_ = std::numeric_limits<int32_t>::min();
 }
 
@@ -72,8 +88,13 @@ if (latest_results->type == kTfLiteInt8) {
   // If we've recently had another label trigger, assume one that occurs too
   // soon afterwards is a bad result.
   int64_t time_since_last_top;
+#ifdef KWS_V2_MODEL
+  if ((previous_top_label_index_ == 2)
+      || (previous_top_label_time_ == std::numeric_limits<int32_t>::min())) {
+#else
   if ((previous_top_label_index_ == 3 || previous_top_label_index_ == 2)
       || (previous_top_label_time_ == std::numeric_limits<int32_t>::min())) {
+#endif
     time_since_last_top = std::numeric_limits<int32_t>::max();
     // Reset timer if detecting background / unknown
   } else {

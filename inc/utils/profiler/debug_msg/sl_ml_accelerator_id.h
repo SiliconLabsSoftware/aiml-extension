@@ -1,6 +1,6 @@
 /***************************************************************************//**
  * @file sl_ml_accelerator_id.h
- * @brief Header defines Accelerator IDs.
+ * @brief Accelerator identifiers for profiler session packets.
  *******************************************************************************
  * # License
  * <b>Copyright 2025 Silicon Laboratories Inc. www.silabs.com</b>
@@ -23,7 +23,7 @@
 
 /**
  * @brief Enumeration of supported Accelerator types.
- * 
+ *
  * Used for identifying the accelerator core on a part for the start session packet.
  */
 typedef enum {
@@ -31,6 +31,16 @@ typedef enum {
     SL_ML_ACCELERATOR_ID_INVALID = 0xFF,
 } sl_ml_accelerator_id_t;
 
+/***************************************************************************//**
+ * @brief
+ *    Short name string for accelerator @p id in start-session TLVs.
+ *
+ * @param[in] id
+ *    Accelerator id encoded in session metadata.
+ *
+ * @return
+ *    Human-readable accelerator name, or `"none"` when @p id is invalid.
+ ******************************************************************************/
 static inline const char* map_accelerator_id(sl_ml_accelerator_id_t id) {
     switch (id) {
         case SL_ML_ACCELERATOR_ID_MVPv1: return "mvpv1";

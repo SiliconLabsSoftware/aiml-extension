@@ -16,20 +16,25 @@ provides:
 requires:
   - name: sleeptimer
   - name: udelay
-  - name: emlib_cmu
-  - name: emlib_ldma
-  - name: emlib_usart
+  - name: sl_core
   - name: dma_manager
   - name: dma_channel
   - name: i2cspm
-config_file:
-  - path: config/drivers/sl_ml_arducam_config.h
+  - name: arducam_platform
+recommends:
+  - id: arducam_platform_series_2
+    condition:
+      - device_series_2
+  - id: arducam_platform_series_3
+    condition:
+      - device_series_3
 include:
   - path: inc/drivers/arducam
     file_list:
       - path: sl_ml_arducam.h
       - path: sl_ml_arducam_types.h
       - path: sl_ml_arducam_m_2mp_driver.h
+      - path: sli_ml_arducam_m_2mp_platform.h
       - path: sl_ml_ov2640.h
       - path: sl_ml_ov2640_regs.h
 source:
@@ -37,8 +42,11 @@ source:
   - path: src/drivers/arducam/sl_ml_arducam_m_2mp_driver.c
   - path: src/drivers/arducam/sl_ml_ov2640.c
 toolchain_settings:
+  - option: gcc_compiler_option
+    value: -Wno-unused-parameter # DMA callback signature includes unused handle
+  - option: llvm_compiler_option
+    value: -Wno-unused-parameter # DMA callback signature includes unused handle
   - option: iar_compiler_option
     value: --diag_suppress=Pa093 # implicit float-to-integer conversion in camera timing setup
   - option: iar_compiler_option
     value: --diag_suppress=Pe111 # unreachable return path in ArduCAM register helper
-

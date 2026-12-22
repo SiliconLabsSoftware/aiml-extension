@@ -37,9 +37,6 @@
 #include "sl_status.h"
 #include "microfrontend/lib/frontend.h"
 #include "microfrontend/lib/frontend_util.h"
-#if defined(SL_CATALOG_TENSORFLOW_LITE_MICRO_PRESENT)
-#include "micro_common.h"
-#endif
 #include "sl_ml_mic_i2s_si91x.h"
 
 /*******************************************************************************
@@ -394,10 +391,12 @@ sl_status_t sl_ml_audio_feature_generation_get_features_mean_std_normalized(floa
   return SL_STATUS_OK;
 }
 
-#if defined(SL_CATALOG_TENSORFLOW_LITE_MICRO_PRESENT)
 /***************************************************************************//**
  *  Fills a TensorFlow tensor with feature data
  ******************************************************************************/
+#if defined(SL_CATALOG_TENSORFLOW_LITE_MICRO_PRESENT) \
+  || defined(SL_CATALOG_SL_RUNTIME_TFLM_PRESENT) \
+  || defined(DOXYGEN)
 sl_status_t sl_ml_audio_feature_generation_fill_tensor(struct TfLiteTensor *input_tensor)
 {
   sl_status_t status = SL_STATUS_OK;

@@ -1,6 +1,6 @@
 /***************************************************************************//**
  * @file sl_ml_profiler_msg_id.h
- * @brief Defines message id for packets.
+ * @brief Profiler debug packet message identifiers.
  *******************************************************************************
  * # License
  * <b>Copyright 2025 Silicon Laboratories Inc. www.silabs.com</b>
@@ -31,5 +31,6 @@ typedef enum {
     SL_ML_MSG_ID_COUNTER       = 0x05,  /* Counter Packet */
     SL_ML_MSG_ID_END_SESSION   = 0xFF   /* End Session Packet */
 } sl_ml_profiler_msg_id_t;
+
 #endif //(SL_ML_ENABLE_PROFILER_DEBUG_MSG)
 #endif /* SL_ML_PROFILER_MSG_ID_H */

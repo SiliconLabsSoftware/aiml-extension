@@ -26,8 +26,28 @@ extern "C" {
 /** Number of MVP performance counters tracked by the profiler (RUN, STALL). */
 #define SL_ML_MVP_NUM_PERF_COUNTERS 2
 
+/** @cond DO_NOT_INCLUDE_WITH_DOXYGEN */
+
+/***************************************************************************//**
+ * @brief
+ *    Configure MVP hardware perf counters (RUN/STALL) and clear software totals.
+ ******************************************************************************/
 void sli_ml_mvp_perfcnt_reset_all(void);
+/***************************************************************************//**
+ * @brief
+ *    Pulse MVP program counter reset when MVP hardware is present.
+ ******************************************************************************/
 void sli_ml_mvp_progcnt_reset(void);
+/***************************************************************************//**
+ * @brief
+ *    Read accumulated MVP RUN or STALL count from software shadow registers.
+ *
+ * @param[in] counter_id
+ *    Counter index: 0 for RUN, 1 for STALL (`SL_ML_MVP_NUM_PERF_COUNTERS` is 2).
+ *
+ * @return
+ *    Accumulated count for @p counter_id, or 0 when @p counter_id is out of range.
+ ******************************************************************************/
 uint32_t sli_ml_mvp_perfcnt_get(int counter_id);
 
 #ifdef __cplusplus
@@ -35,12 +55,31 @@ uint32_t sli_ml_mvp_perfcnt_get(int counter_id);
 #endif
 
 namespace npu_toolkit {
+/***************************************************************************//**
+ * @brief
+ *    Increment software MVP perf counter @p id by @p amount (MVP kernel hook).
+ *
+ * @param[in] id
+ *    Counter index (0 = RUN, 1 = STALL).
+ * @param[in] amount
+ *    Increment added to the shadow counter.
+ ******************************************************************************/
 void sli_mvp_perfcnt_increment(unsigned int id, unsigned long amount);
 } // namespace npu_toolkit
 
-/** C++ linkage; matches generated `extern void` forward decl in C++ TUs. */
 #ifdef __cplusplus
+/***************************************************************************//**
+ * @brief
+ *    C++ entry for MVP perf counter increment used by generated kernel stubs.
+ *
+ * @param[in] id
+ *    Counter index (0 = RUN, 1 = STALL).
+ * @param[in] amount
+ *    Increment added to the shadow counter.
+ ******************************************************************************/
 void sli_mvp_perfcnt_increment(unsigned id, uint32_t amount);
 #endif
+
+/** @endcond */
 
 #endif // SL_ML_MVP_COUNTER_H

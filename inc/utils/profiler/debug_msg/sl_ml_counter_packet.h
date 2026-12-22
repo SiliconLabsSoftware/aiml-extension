@@ -1,6 +1,6 @@
 /***************************************************************************//**
  * @file sl_ml_counter_packet.h
- * @brief Header to create counter packet.
+ * @brief Counter sample packet encoder for the profiler debug channel.
  *******************************************************************************
  * # License
  * <b>Copyright 2025 Silicon Laboratories Inc. www.silabs.com</b>
@@ -37,9 +37,28 @@ typedef struct {
 #ifdef __cplusplus
 extern "C" {
 #endif
-size_t build_counter_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_counter_pkt_info_t *counter_pkt_info, uint8_t *track_uuid, uint8_t trusted_packet_seq_id);
+/***************************************************************************//**
+ * @brief
+ *    Pack a counter sample (value + unit) tied to @p track_uuid.
+ *
+ * @param[out] buf
+ *    Output buffer for the serialized packet; must not be NULL.
+ * @param[in] buf_len
+ *    Capacity of @p buf in bytes.
+ * @param[in] counter_pkt_info
+ *    Counter value and unit id; must not be NULL.
+ * @param[in] track_uuid
+ *    Eight-byte track UUID (LSB first); must not be NULL.
+ * @param[in] trusted_packet_seq_id
+ *    Sequence id for packet integrity.
+ *
+ * @return
+ *    Total bytes written to @p buf, or 0 on encoding failure.
+ ******************************************************************************/
+size_t sli_ml_profiler_pkt_counter(uint8_t *buf, size_t buf_len, sl_ml_profiler_counter_pkt_info_t *counter_pkt_info, uint8_t *track_uuid, uint8_t trusted_packet_seq_id);
 #ifdef __cplusplus
 }
 #endif
+
 #endif // (SL_ML_ENABLE_PROFILER_DEBUG_MSG)
 #endif /* SL_ML_COUNTER_PACKET_H */

@@ -8,11 +8,9 @@
  * Include this from one .c/.cc per translation unit that needs the symbols (including
  * multiple TUs duplicates ROM for each static copy).
  *
- * Each instance pulls SL_FE_* symbols from sl_fe_audio_<inst>_config.h (per-model
- * TFLite metadata). When present, model-scoped macros come from
- * @c <inst>_generated_parameters.h (AIML compiler:
- * @c ModelParametersHeaderSettings.filename in the sml-compile package.
- * If that header is absent, @c sl_fe_audio_<inst>_config.h supplies @c #ifndef defaults.
+ * @deprecated Legacy upgrade path only. Prefer @c sl_fe_*_audio_config from
+ * @c sl_ml_<model>_config.h. When that header is absent, @c sl_fe_audio_<inst>_config.h
+ * and optional @c <inst>_generated_parameters.h supply @c SL_FE_* / defaults.
  ******************************************************************************/
 
 #include <stdbool.h>

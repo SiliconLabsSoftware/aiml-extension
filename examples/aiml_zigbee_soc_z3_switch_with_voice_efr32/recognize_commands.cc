@@ -18,6 +18,10 @@
 #include "recognize_commands.h"
 #include <cstdio>
 
+#include "sl_ml_parameter_types.h"
+
+extern sl_post_audio_config_t sl_post_wake_audio_config;
+
 RecognizeCommands::RecognizeCommands(int32_t average_window_duration_ms,
                                      uint8_t detection_threshold,
                                      int32_t suppression_ms,
@@ -167,18 +171,18 @@ TfLiteStatus RecognizeCommands::ProcessLatestResults(
   }
 
 #ifdef VERBOSE_MODEL_OUTPUT_LOGS
-  static int prev_time_ms = 0;
-  char buffer[256];
-  char *ptr = buffer;
+    static int prev_time_ms = 0;
+    char buffer[256];
+    char *ptr = buffer;
 
-  int diff = current_time_ms - prev_time_ms;
-  prev_time_ms = current_time_ms;
-  ptr += sprintf(ptr, "[%6ld] (%3d) ", (long)current_time_ms, diff);
-  for (int i = 0; i < category_count; ++i) {
-    ptr += sprintf(ptr, "%3d ", converted_scores[i]);
-  }
-  *ptr++ = 0;
-  printf("%s\n", buffer);
+    int diff = current_time_ms - prev_time_ms;
+    prev_time_ms = current_time_ms;
+    ptr += sprintf(ptr, "[%6ld] (%3d) ", (long)current_time_ms, diff);
+    for (int i = 0; i < category_count; ++i) {
+      ptr += sprintf(ptr, "%3d ", converted_scores[i]);
+    }
+    *ptr++ = 0;
+    printf("%s\n", buffer);
 #endif
 
   *found_command_index = current_top_index;

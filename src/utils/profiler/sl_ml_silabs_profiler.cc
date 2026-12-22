@@ -26,66 +26,69 @@
 namespace sl {
 namespace ml {
 /***************************************************************************//**
-*  @brief Default constructor for SilabsProfiler.
-*
-*  Initializes internal counters and state used to accumulate profiling
-*  statistics (CPU cycles, MVP counts and operation index). Does not
-*  allocate or create any interpreter or arena.
-******************************************************************************/
+ * @brief
+ *    Default constructor for @ref sl::ml::SilabsProfiler.
+ *
+ * @details
+ *    Initializes internal counters and state used to accumulate profiling
+ *    statistics (CPU cycles, MVP counts, and operation index). Does not
+ *    allocate or create any interpreter or arena.
+ ******************************************************************************/
 SilabsProfiler::SilabsProfiler()
     : operation_index_(0)
     , number_of_inferences_(0)
     , number_operators_model_(0)
     , operator_num_in_model_(0) {}
 
-
 /***************************************************************************//**
-*  @brief Destructor for SilabsProfiler.
-*
-*  Default destructor; if InitInterpreter() created an owned interpreter
-*  it will be destroyed here via the unique_ptr.
-******************************************************************************/
+ * @brief
+ *    Destructor for @ref sl::ml::SilabsProfiler.
+ ******************************************************************************/
 SilabsProfiler::~SilabsProfiler() = default;
 /***************************************************************************//**
-*  @brief Called by the MicroInterpreter at the start of an operation.
-*
-*  Records a timestamp and prints a simple header for the upcoming
-*  operation. Optionally harvests input matrices if enabled.
-*
-*  @param tag Human-readable name for the profiled operation.
-*  @return an event handle (unused, currently always 0).
-******************************************************************************/
+ * @brief
+ *    Called by the MicroInterpreter at the start of an operation.
+ *
+ * @param[in] tag
+ *    Human-readable name for the profiled operation.
+ *
+ * @return
+ *    Event handle (unused; currently always 0).
+ ******************************************************************************/
 uint32_t SilabsProfiler::BeginEvent(const char* tag) {
 
     op_name_ = tag;
-    reset_profiler_metrics();
-    update_start_event_info();
+    sli_ml_profiler_metrics_reset();
+    sli_ml_profiler_evt_start_fill();
     // Prepare counter track info to debug channel
-    emit_counter_packet_info();
+    sli_ml_profiler_emit_counter();
     // Prepare start event info to debug channel
-    emit_start_event_info();
-    event_counter_begin();
+    sli_ml_profiler_emit_event_start();
+    sli_ml_profiler_evt_cnt_begin();
     return 0;
 }
 /***************************************************************************//**
-*  @brief Called by the MicroInterpreter at the end of an operation.
-*
-*  Computes the elapsed CPU cycles since BeginEvent(), accumulates
-*  per-run and total statistics, and prints MVP-related counters when
-*  available. Optionally harvests output matrices if enabled.
-*
-*  @param event_handle Handle returned from BeginEvent (ignored).
-******************************************************************************/
+ * @brief
+ *    Called by the MicroInterpreter at the end of an operation.
+ *
+ * @details
+ *    Computes elapsed CPU cycles since @ref BeginEvent, accumulates per-run and
+ *    session statistics, and emits debug-channel packets when enabled.
+ *
+ * @param[in] event_handle
+ *    Handle returned from @ref BeginEvent (ignored).
+ ******************************************************************************/
 void SilabsProfiler::EndEvent(uint32_t event_handle) {
+    (void)event_handle;
 
     // ******** do not move this line ***************
-    event_counter_end();
+    sli_ml_profiler_evt_cnt_end();
     // Prepare end event info to debug channel
     // This should be called immediately.
-    emit_end_event_info();
+    sli_ml_profiler_emit_event_end();
     // Prepare counter track info to debug channel
-    emit_counter_packet_info();
-    update_end_session_info();
+    sli_ml_profiler_emit_counter();
+    sli_ml_profiler_session_end_fill();
     operation_index_++;
 }
 

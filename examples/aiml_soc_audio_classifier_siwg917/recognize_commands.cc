@@ -20,10 +20,11 @@
 #include <limits>
 
 #include "audio_classifier.h"
-#include "tflite_micro_logger.hpp"
-
+#include "ml/tflite_micro_model/tflite_micro_logger.hpp"
+#include "sl_ml_parameter_types.h"
 
 extern const char* get_category_label(int index);
+extern sl_post_audio_config_t sl_post_wake_audio_config;
 
 RecognizeCommands::RecognizeCommands(int32_t average_window_duration_ms,
                                      uint8_t detection_threshold,
@@ -86,7 +87,7 @@ TfLiteStatus RecognizeCommands::ProcessLatestResults(const TfLiteTensor* latest_
         return kTfLiteError;
     }
 
-    if (VERBOSE_MODEL_OUTPUT_LOGS) {
+#ifdef VERBOSE_MODEL_OUTPUT_LOGS
         char buffer[256];
         char* ptr = buffer;
 
@@ -97,7 +98,7 @@ TfLiteStatus RecognizeCommands::ProcessLatestResults(const TfLiteTensor* latest_
         }
         *ptr++ = 0;
         printf("%s", buffer);
-    }
+#endif
 
     // If the min count is 0, then disable averaging and only consider the latest result
     if (minimum_count_ == 0) {
@@ -179,8 +180,8 @@ TfLiteStatus RecognizeCommands::ProcessLatestResults(const TfLiteTensor* latest_
     // If a per class, detection threshold list was given in the model parameters
     // then use that, otherwise default to the global detection threshold
     int detection_threshold = detection_threshold_;
-    if (SL_TFLITE_DETECTION_THRESHOLD_LIST.size() > 0) {
-        detection_threshold = SL_TFLITE_DETECTION_THRESHOLD_LIST[current_top_index];
+    if (sl_post_wake_audio_config.detection_threshold_count > 0) {
+        detection_threshold = sl_post_wake_audio_config.detection_threshold[current_top_index];
     }
 
     if ((current_top_score > detection_threshold) && (ignore_underscore_ && current_top_label[0] != '_') &&

@@ -21,8 +21,8 @@
 #include <cstdint>
 
 #include "audio_classifier_config.h"
-#include "micro_common.h"
-#include "micro_log.h"
+#include "tensorflow/lite/c/common.h"
+#include "tensorflow/lite/micro/micro_log.h"
 
 extern int category_count;
 

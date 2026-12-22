@@ -7,7 +7,7 @@ category: Machine Learning|TensorFlow|Debug
 quality: production
 documentation:
   docset: machine-learning
-  document: aiml-reference-guide
+  document: aiml-developers-guide
 metadata:
   sbom:
     license: Zlib
@@ -15,7 +15,7 @@ provides:
   - name: tensorflow_debug_log_none
   - name: tensorflow_debug_log_implementation
 define:
-  - name: TF_LITE_STRIP_ERROR_STRINGS
+  - name: TF_LITE_STRIP_ERROR_STRINGS 
   - name: NDEBUG
 source:
   - path: src/utils/debug_log_none.cc

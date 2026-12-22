@@ -16,8 +16,10 @@
  ******************************************************************************/
 #include "sl_ml_end_session_packet.h"
 #if (SL_ML_ENABLE_PROFILER_DEBUG_MSG)
-/* Returns total packet length in bytes */
-size_t build_end_session_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_end_session_info_t *end_session_info) {
+/***************************************************************************//**
+ * @brief Serialize session totals (cycles, MACs, RAM, timing) into an end-session packet.
+ ******************************************************************************/
+size_t sli_ml_profiler_pkt_session_end(uint8_t *buf, size_t buf_len, sl_ml_profiler_end_session_info_t *end_session_info) {
     sl_ml_end_session_packet_t *pkt = (sl_ml_end_session_packet_t *)buf;
     size_t offset = 0;
 

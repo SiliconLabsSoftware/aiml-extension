@@ -233,7 +233,7 @@ For the full ML pipeline, model, and audio-processing description, see that
 [readme](../aiml_soc_voice_control_light_siwg917/readme.md).
 
 This application uses `si91x_mem_config_3` instead of the
-`si91x_memory_default_config` used by the baremetal example and the other AI/ML
+`si91x_memory_default_config` used by the baremetal example and the other EdgeML SDK
 demos. The `si91x_mem_config_3` component provides a memory split that reserves
 a larger share of SRAM for the wireless (NWP) subsystem while still leaving
 enough room for the ML arena and FreeRTOS heap. This is necessary because the
@@ -259,7 +259,7 @@ Details about the model architectures and scripts for generating the models can
 be found in the [Silicon Labs machine learning applications](https://github.com/SiliconLabs/machine_learning_applications/tree/main/) repository, under
 `application/voice/keyword_spotting/model`.
 
-Silicon Labs AI/ML projects use quantized `.tflite` models with TensorFlow Lite
+EdgeML SDK sample projects use quantized `.tflite` models with TensorFlow Lite
 for Microcontrollers. Integer quantization is recommended for deployment on
 Silicon Labs devices. See [Developing a Machine Learning Model](https://docs.silabs.com/machine-learning/latest/aiml-developers-guide/developing-a-model)
 for model development and conversion guidance.
@@ -276,6 +276,6 @@ frontend.
 The example is based on TensorFlow's example called **[micro speech](https://github.com/tensorflow/tflite-micro/tree/main/tensorflow/lite/micro/examples/micro_speech)**
 and audio is processed using the **[audio feature generator](https://docs.silabs.com/machine-learning/latest/aiml-reference-guide/ml-audio-feature-generation)**.
 
-- [Machine Learning (AI/ML) Documentation](https://docs.silabs.com/machine-learning/latest/aiml-developing-with)
+- [EdgeML SDK documentation](https://docs.silabs.com/machine-learning/latest/aiml-developing-with)
 - [TensorFlow Lite Micro](https://www.tensorflow.org/lite/microcontrollers)
 - [WiseConnect Wi-Fi Documentation](https://docs.silabs.com/wiseconnect/latest/)

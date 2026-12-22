@@ -1,0 +1,38 @@
+id: sl_runtime_reference_kernels
+package: aiml
+label: Reference Kernels
+description: >
+  This component includes the available reference kernel implementations used
+  with TensorFlow Lite for Microcontrollers. The reference kernels are pure C/C++
+  implementations, and do not include any platform-specific optimizations.
+
+  If any other kernel implementation components are included in the project,
+  each included kernel will replace the corresponding reference kernel implementation.
+
+category: Machine Learning|TensorFlow|Kernels
+quality: production
+documentation:
+  docset: machine-learning
+  document: aiml-reference-guide
+metadata:
+  sbom:
+    reference: tflite-micro
+provides:
+  - name: sl_runtime_reference_kernels
+  - name: sl_runtime_kernel_implementation
+    allow_multiple: true
+requires:
+  - name: sl_runtime_tflm_model
+root_path: compiled_model/kernels/sw_ref
+include:
+  - path: .
+    file_list:
+      - path: tflite_micro_sw_ref_accelerator.hpp
+        unless:
+        - sl_runtime_accelerated_kernels
+        - sl_runtime_optimized_kernels
+source:
+  - path: tflite_micro_sw_ref_accelerator.cc
+    unless:
+    - sl_runtime_accelerated_kernels
+    - sl_runtime_optimized_kernels

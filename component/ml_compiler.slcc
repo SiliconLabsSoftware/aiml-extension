@@ -4,14 +4,14 @@ label: ML Model Compiler
 description: >
   Host-side MVP model compiler integration for Simplicity projects. Configuration
   overrides (graph optimization, weights/memory/register compression, memory planning, etc.)
-  are in config/compiler/sl_ml_mvp_compiler_config.mlconf (same keys as compiler_config.defaults.yaml)
-  and are merged after the YAML baseline when the adapter pack runs sml.
+  are in config/compiler/sl_ml_mvp_compiler_config.mlconf and passed to sml via `--config`
+  when the adapter pack runs.
   Registers with the Advanced Configurator (aiml/tool/compiler) for .tflite codegen when selected.
 category: Machine Learning|Compilation
 quality: production
 documentation:
   docset: machine-learning
-  document: aiml-reference-guide
+  document: aiml-developers-guide/mvp-compiler
 metadata:
   sbom:
     license: MSLA

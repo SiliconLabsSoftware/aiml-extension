@@ -10,7 +10,7 @@ category: Machine Learning|Utilities
 quality: production
 documentation:
   docset: machine-learning
-  document: aiml-reference-guide
+  document: aiml-fundamentals
 metadata:
   sbom:
     license: Apache-2.0 AND Zlib

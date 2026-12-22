@@ -20,8 +20,10 @@
 #include "sl_ml_accelerator_id.h"
 #include "string.h"
 
-/* Returns total packet length in bytes */
-size_t build_start_session_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_start_session_info_t *start_session_info) {
+/***************************************************************************//**
+ * @brief Serialize model/board/MCU TLVs for `SL_ML_MSG_ID_START_SESSION` into @p buf.
+ ******************************************************************************/
+size_t sli_ml_profiler_pkt_session_start(uint8_t *buf, size_t buf_len, sl_ml_profiler_start_session_info_t *start_session_info) {
     sl_ml_start_session_packet_t *pkt = (sl_ml_start_session_packet_t *)buf;
     size_t offset = 0;
 
@@ -64,7 +66,7 @@ size_t build_start_session_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_s
     {
         return 0;
     }
-    
+
     return offset; /* total payload size */
 }
 #endif //(SL_ML_ENABLE_PROFILER_DEBUG_MSG)

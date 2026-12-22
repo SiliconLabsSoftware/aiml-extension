@@ -1,6 +1,6 @@
 /***************************************************************************//**
  * @file sl_ml_profiler_debug_channel.h
- * @brief Header to define structs for the Silabs ML Profiler debug channel.
+ * @brief Debug stream writers for the ML profiler (types are internal).
  *******************************************************************************
  * # License
  * <b>Copyright 2025 Silicon Laboratories Inc. www.silabs.com</b>
@@ -38,6 +38,8 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+/** @cond DO_NOT_INCLUDE_WITH_DOXYGEN */
 
 // Start session information
 typedef struct {
@@ -121,16 +123,89 @@ typedef struct {
     bool is_counter;
 } sl_ml_profiler_end_track_info_t;
 
-void sl_ml_profiler_start_session_write(sl_ml_profiler_start_session_info_t *start_session_info);
-void sl_ml_profiler_end_session_write(sl_ml_profiler_end_session_info_t *end_session_info);
-void sl_ml_profiler_start_event_write(sl_ml_profiler_event_info_t *start_event_info);
-void sl_ml_profiler_end_event_write(sl_ml_profiler_event_info_t *end_event_info);
-void sl_ml_profiler_counter_start_track_write(sl_ml_profiler_start_track_info_t *start_track_info);
-void sl_ml_profiler_core_start_track_write(sl_ml_profiler_start_track_info_t *start_track_info);
-void sl_ml_profiler_counter_end_track_write(sl_ml_profiler_end_track_info_t *end_track_info);
-void sl_ml_profiler_core_end_track_write(sl_ml_profiler_end_track_info_t *end_track_info);
-void sl_ml_profiler_counter_pkt_write(sl_ml_profiler_counter_pkt_info_t *counter_info);
-void sl_ml_profiler_debug_init();
+/** @endcond */
+
+/** @cond DO_NOT_INCLUDE_WITH_DOXYGEN */
+
+/***************************************************************************//**
+ * @brief
+ *    Serialize and write a start-session packet to the profiler debug stream.
+ *
+ * @param[in] start_session_info
+ *    Session metadata (model, board, MCU, arena); must not be NULL.
+ ******************************************************************************/
+void sli_ml_profiler_write_session_start(sl_ml_profiler_start_session_info_t *start_session_info);
+/***************************************************************************//**
+ * @brief
+ *    Serialize and write an end-session packet to the profiler debug stream.
+ *
+ * @param[in] end_session_info
+ *    Aggregated session metrics; must not be NULL.
+ ******************************************************************************/
+void sli_ml_profiler_write_session_end(sl_ml_profiler_end_session_info_t *end_session_info);
+/***************************************************************************//**
+ * @brief
+ *    Serialize and write a per-operator start-event packet.
+ *
+ * @param[in] start_event_info
+ *    Operator shapes and metadata for the event being entered; must not be NULL.
+ ******************************************************************************/
+void sli_ml_profiler_write_event_start(sl_ml_profiler_event_info_t *start_event_info);
+/***************************************************************************//**
+ * @brief
+ *    Serialize and write a per-operator end-event packet.
+ *
+ * @param[in] end_event_info
+ *    Measured cycles, MACs, and utilization for the event; must not be NULL.
+ ******************************************************************************/
+void sli_ml_profiler_write_event_end(sl_ml_profiler_event_info_t *end_event_info);
+/***************************************************************************//**
+ * @brief
+ *    Open a counter-unit track under the performance-counter parent track.
+ *
+ * @param[in] start_track_info
+ *    Track type and parent linkage; must not be NULL.
+ ******************************************************************************/
+void sli_ml_profiler_write_cnt_track_start(sl_ml_profiler_start_track_info_t *start_track_info);
+/***************************************************************************//**
+ * @brief
+ *    Open a processor-core track under the core parent track.
+ *
+ * @param[in] start_track_info
+ *    Processor id and parent linkage; must not be NULL.
+ ******************************************************************************/
+void sli_ml_profiler_write_core_track_start(sl_ml_profiler_start_track_info_t *start_track_info);
+/***************************************************************************//**
+ * @brief
+ *    Close a counter-unit track.
+ *
+ * @param[in] end_track_info
+ *    Track type and parent linkage; must not be NULL.
+ ******************************************************************************/
+void sli_ml_profiler_write_cnt_track_end(sl_ml_profiler_end_track_info_t *end_track_info);
+/***************************************************************************//**
+ * @brief
+ *    Close a processor-core track.
+ *
+ * @param[in] end_track_info
+ *    Processor id and parent linkage; must not be NULL.
+ ******************************************************************************/
+void sli_ml_profiler_write_core_track_end(sl_ml_profiler_end_track_info_t *end_track_info);
+/***************************************************************************//**
+ * @brief
+ *    Emit a counter sample packet (CPU MHz, RAM KiB, energy, etc.).
+ *
+ * @param[in] counter_info
+ *    Counter value and unit id; must not be NULL.
+ ******************************************************************************/
+void sli_ml_profiler_write_counter(sl_ml_profiler_counter_pkt_info_t *counter_info);
+/***************************************************************************//**
+ * @brief
+ *    Initialize iostream debug output and per-track UUIDs for profiler packets.
+ ******************************************************************************/
+void sli_ml_profiler_debug_init();
+
+/** @endcond */
 
 #endif // SL_ML_ENABLE_PROFILER_DEBUG_MSG
 
@@ -138,5 +213,3 @@ void sl_ml_profiler_debug_init();
 }
 #endif
 #endif /* SL_ML_PROFILER_DEBUG_CHANNEL_H */
-
-

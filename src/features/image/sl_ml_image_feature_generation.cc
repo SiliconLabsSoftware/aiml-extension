@@ -17,9 +17,10 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
+#include <limits.h>
 #include "sl_status.h"
+#include "sl_memory_manager.h"
 #include "sl_ml_image_feature_generation.h"
-#include "sl_ml_image_feature_generation_config.h"
 #include "sl_common.h"
 #include "sl_sleeptimer.h"
 #include "math.h"
@@ -27,48 +28,139 @@
 #include "sl_ml_jlink_stream.hpp"
 
 /*******************************************************************************
- *********************************   DEFINES   *********************************
- ******************************************************************************/
-// Model input image length
-#define SL_ML_MODEL_INPUT_IMG_BUFFER_LENGTH     (SL_ML_MODEL_INPUT_WIDTH * SL_ML_MODEL_INPUT_HEIGHT)
-// Camera image data length
-#define SL_ML_CAM_IMG_LENGTH     (SL_ML_CAM_IMAGE_HEIGHT * SL_ML_CAM_IMAGE_WIDTH)
-//  RGB 565 buffer needs 2 bytes per pixel
-#define SL_ML_CAM_INPUT_IMG_BUFFER_LENGTH     (SL_ML_CAM_IMG_LENGTH * 2 * SL_ML_IMAGE_BUFFER_COUNT)
-
-#define SL_ML_CROP_OFFSET_X  ((SL_ML_CAM_IMAGE_WIDTH  - SL_ML_MODEL_INPUT_WIDTH)  / 2)
-#define SL_ML_CROP_OFFSET_Y  ((SL_ML_CAM_IMAGE_HEIGHT - SL_ML_MODEL_INPUT_HEIGHT) / 2)
-/** Minimum population std (same units as pixel 0..255) used as divisor floor; prevents Inf/NaN for uniform or near-uniform crops. */
-#define SL_ML_IMAGE_FEATURE_POP_STD_FLOOR  (1.0e-6f)
-// Crop LUT/non-LUT indices are uint16_t-based and cannot address more pixels.
-#define SL_ML_IMAGE_MAX_UINT16_INDEXED_PIXELS  ((uint32_t)UINT16_MAX)
-
-/*******************************************************************************
  ***************************  LOCAL VARIABLES   ********************************
  ******************************************************************************/
 
-//  Buffer camera image (static; sizes from SL_ML_CAM_* / SL_ML_MODEL_INPUT_* in config, not model flatbuffer)
-static uint8_t image_buffer[SL_ML_CAM_INPUT_IMG_BUFFER_LENGTH];
+// Active video frontend (from sl_fe_video_config_t at configure time).
+static sl_fe_video_config_t sli_fe_runtime_cfg;
+static bool sli_fe_runtime_cfg_valid;
 
-#if SL_ML_IMAGE_CROP_USE_LUT
-static uint16_t crop_buffer[SL_ML_MODEL_INPUT_IMG_BUFFER_LENGTH];
-#endif
+// Same values as the former SL_ML_* preprocessor macros, derived from sli_fe_runtime_cfg.
+static size_t sli_model_input_img_buffer_length;
+static uint32_t sli_cam_img_length;
+static size_t sli_cam_input_img_buffer_length;
+static uint16_t sli_crop_offset_x;
+static uint16_t sli_crop_offset_y;
+/** Minimum population std (same units as pixel 0..255) used as divisor floor; prevents Inf/NaN for uniform or near-uniform crops. */
+static const float sli_image_feature_pop_std_floor = 1.0e-6f;
+// Crop LUT/non-LUT indices are uint16_t-based and cannot address more pixels.
+static const uint32_t sli_image_max_uint16_indexed_pixels = (uint32_t)UINT16_MAX;
 
-static sl_status_t sli_ml_validate_camera_index_range(void)
+static uint8_t *image_buffer;
+static uint16_t *crop_buffer;
+
+static sl_status_t sli_ml_validate_camera_index_range(const sl_fe_video_config_t *config)
 {
   const uint32_t camera_pixel_count =
-    ((uint32_t)SL_ML_CAM_IMAGE_WIDTH * (uint32_t)SL_ML_CAM_IMAGE_HEIGHT);
-  if (camera_pixel_count > SL_ML_IMAGE_MAX_UINT16_INDEXED_PIXELS) {
+    ((uint32_t)config->camera_image_width * (uint32_t)config->camera_image_height);
+  if (camera_pixel_count > sli_image_max_uint16_indexed_pixels) {
     printf("ERROR: Invalid camera resolution %u x %u (%" PRIu32 " pixels). "
            "uint16_t crop indices support at most %u pixels.\n",
-           (unsigned)SL_ML_CAM_IMAGE_WIDTH,
-           (unsigned)SL_ML_CAM_IMAGE_HEIGHT,
+           (unsigned)config->camera_image_width,
+           (unsigned)config->camera_image_height,
            camera_pixel_count,
-           (unsigned)SL_ML_IMAGE_MAX_UINT16_INDEXED_PIXELS);
-    printf("       Reduce SL_ML_CAM_IMAGE_WIDTH/SL_ML_CAM_IMAGE_HEIGHT to keep "
+           (unsigned)sli_image_max_uint16_indexed_pixels);
+    printf("       Reduce camera_image_width/height in video config to keep "
            "(width * height) <= %u.\n",
-           (unsigned)SL_ML_IMAGE_MAX_UINT16_INDEXED_PIXELS);
+           (unsigned)sli_image_max_uint16_indexed_pixels);
     return SL_STATUS_INVALID_RANGE;
+  }
+
+  return SL_STATUS_OK;
+}
+
+static sl_status_t sli_ml_validate_video_config(const sl_fe_video_config_t *config)
+{
+  if (config->type != SL_ML_PARAMETER_TYPE_VIDEO
+      || config->camera_image_width == 0U || config->camera_image_height == 0U
+      || config->camera_image_width > UINT16_MAX || config->camera_image_height > UINT16_MAX
+      || config->model_input_width == 0U || config->model_input_height == 0U
+      || config->model_input_width > config->camera_image_width
+      || config->model_input_height > config->camera_image_height
+      || config->buffer_count == 0U) {
+    printf("ERROR: Invalid video config (type %d, camera %ux%u, model %ux%u, buffers %u).\n",
+           (int)config->type,
+           (unsigned)config->camera_image_width,
+           (unsigned)config->camera_image_height,
+           (unsigned)config->model_input_width,
+           (unsigned)config->model_input_height,
+           (unsigned)config->buffer_count);
+    return SL_STATUS_INVALID_PARAMETER;
+  }
+
+  // Camera captures RGB565 and the frontend converts it to 1-channel gray.
+  if ((config->color_space != SL_ML_COLOR_SPACE_RGB && config->color_space != SL_ML_COLOR_SPACE_GRAY)
+      || (config->camera_image_channels != 1U && config->camera_image_channels != 3U)
+      || config->resize_type != SL_ML_RESIZE_TYPE_CROP) {
+    printf("ERROR: Unsupported video config (color_space %d, channels %u, resize_type %d). "
+           "Supported: RGB or GRAY, 1 or 3 channels, CROP.\n",
+           (int)config->color_space,
+           (unsigned)config->camera_image_channels,
+           (int)config->resize_type);
+    return SL_STATUS_NOT_SUPPORTED;
+  }
+
+  return sli_ml_validate_camera_index_range(config);
+}
+
+// Lengths and crop_use_lut must be cleared with the buffers so image helpers fail
+// the num_elements check instead of dereferencing a NULL crop_buffer.
+static void sli_ml_image_feature_generation_free_buffers(void)
+{
+  sl_free(image_buffer);
+  sl_free(crop_buffer);
+  image_buffer = NULL;
+  crop_buffer = NULL;
+  sli_fe_runtime_cfg_valid = false;
+  sli_fe_runtime_cfg.crop_use_lut = false;
+  sli_model_input_img_buffer_length = 0U;
+  sli_cam_img_length = 0U;
+  sli_cam_input_img_buffer_length = 0U;
+}
+
+sl_status_t sl_ml_image_feature_generation_frontend_init(const sl_fe_video_config_t *config)
+{
+  if (config == NULL) {
+    return SL_STATUS_NULL_POINTER;
+  }
+
+  sl_status_t status = sli_ml_validate_video_config(config);
+  if (status != SL_STATUS_OK) {
+    return status;
+  }
+
+  // DMA capture uses image_buffer; deinit before free on reconfigure.
+  (void)slx_ml_arducam_deinit();
+  sli_ml_image_feature_generation_free_buffers();
+
+  sli_fe_runtime_cfg = *config;
+  sli_model_input_img_buffer_length =
+    (size_t)config->model_input_width * (size_t)config->model_input_height;
+  sli_cam_img_length = config->camera_image_width * config->camera_image_height;
+  sli_cam_input_img_buffer_length = (size_t)sli_cam_img_length * 2U * (size_t)config->buffer_count;
+  sli_crop_offset_x =
+    (uint16_t)((config->camera_image_width - config->model_input_width) / 2U);
+  sli_crop_offset_y =
+    (uint16_t)((config->camera_image_height - config->model_input_height) / 2U);
+
+  image_buffer = (uint8_t *)sl_calloc(sli_cam_input_img_buffer_length, sizeof(uint8_t));
+  if (image_buffer == NULL) {
+    sli_ml_image_feature_generation_free_buffers();
+    return SL_STATUS_NO_MORE_RESOURCE;
+  }
+
+  if (config->crop_use_lut) {
+    crop_buffer = (uint16_t *)sl_calloc(sli_model_input_img_buffer_length, sizeof(uint16_t));
+    if (crop_buffer == NULL) {
+      sli_ml_image_feature_generation_free_buffers();
+      return SL_STATUS_NO_MORE_RESOURCE;
+    }
+  }
+
+  sli_fe_runtime_cfg_valid = true;
+
+  if (config->crop_use_lut) {
+    sl_ml_image_crop_lut_init();
   }
 
   return SL_STATUS_OK;
@@ -110,7 +202,7 @@ sl_status_t sl_ml_image_feature_generation_fill_tensor(TfLiteTensor *input_tenso
   float mean = 0.0f;
   float mean2 = 0.0f;
 
-  if (SL_ML_IMAGE_FEATURE_GENERATION_SAMPLEWISE_NORM_MEAN_AND_STD || (SL_ML_IMAGE_MEAN_THRESHOLD != 0))
+  if (sli_fe_runtime_cfg.samplewise_norm_mean_and_std || (sli_fe_runtime_cfg.mean_threshold != 0))
   {
     status = sl_ml_get_image_mean(cam_image_data, &mean, &mean2, n_elements);
     if (status != SL_STATUS_OK) {
@@ -119,7 +211,7 @@ sl_status_t sl_ml_image_feature_generation_fill_tensor(TfLiteTensor *input_tenso
     }
   }
 
-  if ((SL_ML_IMAGE_MEAN_THRESHOLD != 0) && (mean < SL_ML_IMAGE_MEAN_THRESHOLD))
+  if ((sli_fe_runtime_cfg.mean_threshold != 0) && (mean < sli_fe_runtime_cfg.mean_threshold))
   {
       printf("Image brightness is not sufficient. Skipping frame\n.");
       slx_ml_arducam_release_image();
@@ -133,14 +225,14 @@ sl_status_t sl_ml_image_feature_generation_fill_tensor(TfLiteTensor *input_tenso
         n_elements
       );
   } else if(input_tensor -> type == kTfLiteFloat32) {
-    if(SL_ML_IMAGE_FEATURE_GENERATION_SAMPLEWISE_NORM_RESCALE != 0) {
+    if(sli_fe_runtime_cfg.samplewise_norm_rescale != 0) {
       status = sl_ml_image_feature_generation_get_image_scaled(
         cam_image_data,
         input_tensor->data.f,
         n_elements,
-        SL_ML_IMAGE_FEATURE_GENERATION_SAMPLEWISE_NORM_RESCALE
+        sli_fe_runtime_cfg.samplewise_norm_rescale
       );
-    } else if(SL_ML_IMAGE_FEATURE_GENERATION_SAMPLEWISE_NORM_MEAN_AND_STD) {
+    } else if(sli_fe_runtime_cfg.samplewise_norm_mean_and_std) {
       status = sl_ml_image_feature_generation_get_image_mean_std_normalized(
         cam_image_data,
         input_tensor->data.f,
@@ -166,15 +258,8 @@ sl_status_t sl_ml_image_feature_generation_fill_tensor(TfLiteTensor *input_tenso
 
 void sl_ml_image_feature_generation_reset()
 {
-#if SL_ML_IMAGE_CROP_USE_LUT
-  for (int i = 0; i < SL_ML_MODEL_INPUT_IMG_BUFFER_LENGTH; i++) {
-    crop_buffer[i] = 0;
-  }
-#endif
-  for (int i = 0; i < SL_ML_CAM_INPUT_IMG_BUFFER_LENGTH; i++) {
-    image_buffer[i] = 0;
-  }
   slx_ml_arducam_deinit();
+  sli_ml_image_feature_generation_free_buffers();
 }
 
 /*******************************************************************************
@@ -187,19 +272,19 @@ void sl_ml_image_feature_generation_reset()
 sl_status_t sl_ml_initialize_arducam_camera()
 {
     sl_status_t status;
-    status = sli_ml_validate_camera_index_range();
+    status = sli_ml_validate_camera_index_range(&sli_fe_runtime_cfg);
     if (status != SL_STATUS_OK) {
       return status;
     }
 
     // Initialize the camera
     arducam_config_t cam_config = ARDUCAM_DEFAULT_CONFIG;
-    cam_config.image_resolution.width = SL_ML_CAM_IMAGE_WIDTH;//input_shape->data[2];//input_shape[2];
-    cam_config.image_resolution.height = SL_ML_CAM_IMAGE_HEIGHT;//input_shape->data[1];//input_shape[1];
+    cam_config.image_resolution.width = sli_fe_runtime_cfg.camera_image_width;//input_shape->data[2];//input_shape[2];
+    cam_config.image_resolution.height = sli_fe_runtime_cfg.camera_image_height;//input_shape->data[1];//input_shape[1];
     cam_config.data_format = ARDUCAM_DATA_FORMAT_RGB565; //ARDUCAM_DATA_FORMAT_GRAYSCALE
 
     // Initialize the camera
-    status = slx_ml_arducam_init(&cam_config, image_buffer, SL_ML_CAM_INPUT_IMG_BUFFER_LENGTH);
+    status = slx_ml_arducam_init(&cam_config, image_buffer, sli_cam_input_img_buffer_length);
     if(status != SL_STATUS_OK)
     {
         printf("Failed to initialize the camera (sl_status_t=0x%08" PRIX32 ")", (uint32_t)status);
@@ -210,7 +295,7 @@ sl_status_t sl_ml_initialize_arducam_camera()
           case SL_STATUS_INVALID_PARAMETER:
             printf(" = SL_STATUS_INVALID_PARAMETER: Image buffer too small for a single frame "
                    "(need >= %u bytes per image).\n",
-                   (unsigned)(SL_ML_CAM_IMAGE_WIDTH * SL_ML_CAM_IMAGE_HEIGHT * 2));
+                   (unsigned)(sli_fe_runtime_cfg.camera_image_width * sli_fe_runtime_cfg.camera_image_height * 2));
             break;
           case SL_STATUS_NO_MORE_RESOURCE:
             printf(" = SL_STATUS_NO_MORE_RESOURCE: DMA channel allocation failed. "
@@ -294,38 +379,37 @@ void sl_ml_retrieve_next_camera_image(uint8_t** image_data, uint32_t *image_size
         }
         break;
     }
-    
+
 }
 
 /***************************************************************************//**
  *  Initialize LUT for crop image to required resolution.
- *  No-op when SL_ML_IMAGE_CROP_USE_LUT == 0.
+ *  No-op when crop_use_lut is false.
  ******************************************************************************/
 void sl_ml_image_crop_lut_init()
 {
-#if SL_ML_IMAGE_CROP_USE_LUT
-  if (sli_ml_validate_camera_index_range() != SL_STATUS_OK) {
+  if (!sli_fe_runtime_cfg_valid || !sli_fe_runtime_cfg.crop_use_lut) {
+    return;
+  }
+  if (sli_ml_validate_camera_index_range(&sli_fe_runtime_cfg) != SL_STATUS_OK) {
     return;
   }
 
   uint16_t i_store_index, i_dst_index;
-  uint16_t i_center_x = (uint16_t)(SL_ML_CAM_IMAGE_WIDTH / 2);
-  uint16_t i_center_y = (uint16_t)(SL_ML_CAM_IMAGE_HEIGHT / 2);
-  uint16_t i_start_x  = (uint16_t)(i_center_x - SL_ML_MODEL_INPUT_WIDTH / 2);
-  uint16_t i_start_y  = (uint16_t)(i_center_y - SL_ML_MODEL_INPUT_HEIGHT / 2);
-  uint16_t i_end_x    = (uint16_t)(i_center_x + SL_ML_MODEL_INPUT_WIDTH / 2);
-  uint16_t i_end_y    = (uint16_t)(i_center_y + SL_ML_MODEL_INPUT_HEIGHT / 2);
+  uint16_t i_start_x = sli_crop_offset_x;
+  uint16_t i_start_y = sli_crop_offset_y;
+  uint16_t i_end_x   = (uint16_t)(i_start_x + sli_fe_runtime_cfg.model_input_width);
+  uint16_t i_end_y   = (uint16_t)(i_start_y + sli_fe_runtime_cfg.model_input_height);
 
   for (uint16_t i_row = i_start_y; i_row < i_end_y; i_row++)
   {
     for (uint16_t i_col = i_start_x; i_col < i_end_x; i_col++)
     {
-        i_store_index = i_col + i_row * SL_ML_CAM_IMAGE_WIDTH;
-        i_dst_index   = (i_col - i_start_x) + (i_row - i_start_y) * SL_ML_MODEL_INPUT_WIDTH;
-        crop_buffer[i_dst_index] = i_store_index;
+      i_store_index = i_col + i_row * sli_fe_runtime_cfg.camera_image_width;
+      i_dst_index   = (i_col - i_start_x) + (i_row - i_start_y) * sli_fe_runtime_cfg.model_input_width;
+      crop_buffer[i_dst_index] = i_store_index;
     }
   }
-#endif
 }
 
 /***************************************************************************//**
@@ -333,7 +417,7 @@ void sl_ml_image_crop_lut_init()
  ******************************************************************************/
 sl_status_t sl_ml_image_feature_generation_get_image_scaled(uint8_t *in_cam_image, float *buffer, size_t num_elements, float scaler)
 {
-  if ((int)num_elements != SL_ML_MODEL_INPUT_IMG_BUFFER_LENGTH) {
+  if (num_elements != sli_model_input_img_buffer_length) {
     return SL_STATUS_INVALID_PARAMETER;
   }
 
@@ -341,20 +425,20 @@ sl_status_t sl_ml_image_feature_generation_get_image_scaled(uint8_t *in_cam_imag
     return SL_STATUS_INVALID_PARAMETER;
   }
 
-#if SL_ML_IMAGE_CROP_USE_LUT
-  for (int i = 0; i < SL_ML_MODEL_INPUT_IMG_BUFFER_LENGTH; i++) {
+if (sli_fe_runtime_cfg.crop_use_lut) {
+  for (size_t i = 0; i < sli_model_input_img_buffer_length; i++) {
     buffer[i] = (float)in_cam_image[crop_buffer[i]] * scaler;
   }
-#else
+} else {
   int dst_idx = 0;
-  uint16_t cam_row_base = SL_ML_CROP_OFFSET_Y * SL_ML_CAM_IMAGE_WIDTH + SL_ML_CROP_OFFSET_X;
-  for (int row = 0; row < SL_ML_MODEL_INPUT_HEIGHT; row++) {
-    for (int col = 0; col < SL_ML_MODEL_INPUT_WIDTH; col++) {
+  uint16_t cam_row_base = sli_crop_offset_y * sli_fe_runtime_cfg.camera_image_width + sli_crop_offset_x;
+  for (uint32_t row = 0; row < sli_fe_runtime_cfg.model_input_height; row++) {
+    for (uint32_t col = 0; col < sli_fe_runtime_cfg.model_input_width; col++) {
       buffer[dst_idx++] = (float)in_cam_image[cam_row_base + col] * scaler;
     }
-    cam_row_base += SL_ML_CAM_IMAGE_WIDTH;
+    cam_row_base += sli_fe_runtime_cfg.camera_image_width;
   }
-#endif
+}
 
   return SL_STATUS_OK;
 }
@@ -365,15 +449,15 @@ sl_status_t sl_ml_get_image_mean(uint8_t *in_cam_image, float *mean, float *mean
 {
   float count = 0.0f;
 
-  if ((int)num_elements != SL_ML_MODEL_INPUT_IMG_BUFFER_LENGTH) {
+  if (num_elements != sli_model_input_img_buffer_length) {
     return SL_STATUS_INVALID_PARAMETER;
   }
 
   *mean = 0.0f;
   *mean2 = 0.0f;
 
-#if SL_ML_IMAGE_CROP_USE_LUT
-  for (int i = 0; i < SL_ML_MODEL_INPUT_IMG_BUFFER_LENGTH; i++) {
+if (sli_fe_runtime_cfg.crop_use_lut) {
+  for (size_t i = 0; i < sli_model_input_img_buffer_length; i++) {
     const float value = (float)in_cam_image[crop_buffer[i]];
     count += 1;
     const float delta = value - *mean;
@@ -381,10 +465,10 @@ sl_status_t sl_ml_get_image_mean(uint8_t *in_cam_image, float *mean, float *mean
     const float delta2 = value - *mean;
     *mean2 += delta * delta2;
   }
-#else
-  uint16_t cam_row_base = SL_ML_CROP_OFFSET_Y * SL_ML_CAM_IMAGE_WIDTH + SL_ML_CROP_OFFSET_X;
-  for (int row = 0; row < SL_ML_MODEL_INPUT_HEIGHT; row++) {
-    for (int col = 0; col < SL_ML_MODEL_INPUT_WIDTH; col++) {
+} else {
+  uint16_t cam_row_base = sli_crop_offset_y * sli_fe_runtime_cfg.camera_image_width + sli_crop_offset_x;
+  for (uint32_t row = 0; row < sli_fe_runtime_cfg.model_input_height; row++) {
+    for (uint32_t col = 0; col < sli_fe_runtime_cfg.model_input_width; col++) {
       const float value = (float)in_cam_image[cam_row_base + col];
       count += 1;
       const float delta = value - *mean;
@@ -392,9 +476,9 @@ sl_status_t sl_ml_get_image_mean(uint8_t *in_cam_image, float *mean, float *mean
       const float delta2 = value - *mean;
       *mean2 += delta * delta2;
     }
-    cam_row_base += SL_ML_CAM_IMAGE_WIDTH;
+    cam_row_base += sli_fe_runtime_cfg.camera_image_width;
   }
-#endif
+}
 
   return SL_STATUS_OK;
 }
@@ -403,31 +487,31 @@ sl_status_t sl_ml_get_image_mean(uint8_t *in_cam_image, float *mean, float *mean
  ******************************************************************************/
 sl_status_t sl_ml_image_feature_generation_get_image_mean_std_normalized(uint8_t *in_cam_image, float *buffer,float mean, float mean2, size_t num_elements)
 {
-  if ((int)num_elements != SL_ML_MODEL_INPUT_IMG_BUFFER_LENGTH) {
+  if (num_elements != sli_model_input_img_buffer_length) {
     return SL_STATUS_INVALID_PARAMETER;
   }
 
   const float variance = fmaxf(mean2 / (float)num_elements, 0.0f);
   const float std = sqrtf(variance);
-  const float std_effective = fmaxf(std, SL_ML_IMAGE_FEATURE_POP_STD_FLOOR);
+  const float std_effective = fmaxf(std, sli_image_feature_pop_std_floor);
   const float std_recip = 1.0f / std_effective;
 
-#if SL_ML_IMAGE_CROP_USE_LUT
+if (sli_fe_runtime_cfg.crop_use_lut) {
   float* dst = buffer;
-  for (int i = 0; i < SL_ML_MODEL_INPUT_IMG_BUFFER_LENGTH; i++)
+  for (size_t i = 0; i < sli_model_input_img_buffer_length; i++)
   {
     *dst++ = ((float)in_cam_image[crop_buffer[i]] - mean) * std_recip;
   }
-#else
+} else {
   int dst_idx = 0;
-  uint16_t cam_row_base = SL_ML_CROP_OFFSET_Y * SL_ML_CAM_IMAGE_WIDTH + SL_ML_CROP_OFFSET_X;
-  for (int row = 0; row < SL_ML_MODEL_INPUT_HEIGHT; row++) {
-    for (int col = 0; col < SL_ML_MODEL_INPUT_WIDTH; col++) {
+  uint16_t cam_row_base = sli_crop_offset_y * sli_fe_runtime_cfg.camera_image_width + sli_crop_offset_x;
+  for (uint32_t row = 0; row < sli_fe_runtime_cfg.model_input_height; row++) {
+    for (uint32_t col = 0; col < sli_fe_runtime_cfg.model_input_width; col++) {
       buffer[dst_idx++] = ((float)in_cam_image[cam_row_base + col] - mean) * std_recip;
     }
-    cam_row_base += SL_ML_CAM_IMAGE_WIDTH;
+    cam_row_base += sli_fe_runtime_cfg.camera_image_width;
   }
-#endif
+}
 
   return SL_STATUS_OK;
 }
@@ -446,30 +530,30 @@ sl_status_t sli_ml_image_feature_generation_get_image_quantized(uint8_t *in_cam_
                                                                 size_t num_elements
                                                               )
 {
-  if ((int)num_elements != SL_ML_MODEL_INPUT_IMG_BUFFER_LENGTH) {
+  if (num_elements != sli_model_input_img_buffer_length) {
     return SL_STATUS_INVALID_PARAMETER;
   }
 
-#if SL_ML_IMAGE_CROP_USE_LUT
-  for (int i = 0; i < SL_ML_MODEL_INPUT_IMG_BUFFER_LENGTH; i++) {
+if (sli_fe_runtime_cfg.crop_use_lut) {
+  for (size_t i = 0; i < sli_model_input_img_buffer_length; i++) {
     int32_t value = (int32_t)in_cam_image[crop_buffer[i]] - 128;
     if (value < -128) { value = -128; }
     if (value >  127) { value =  127; }
     buffer[i] = (int8_t)value;
   }
-#else
+} else {
   int dst_idx = 0;
-  uint16_t cam_row_base = SL_ML_CROP_OFFSET_Y * SL_ML_CAM_IMAGE_WIDTH + SL_ML_CROP_OFFSET_X;
-  for (int row = 0; row < SL_ML_MODEL_INPUT_HEIGHT; row++) {
-    for (int col = 0; col < SL_ML_MODEL_INPUT_WIDTH; col++) {
+  uint16_t cam_row_base = sli_crop_offset_y * sli_fe_runtime_cfg.camera_image_width + sli_crop_offset_x;
+  for (uint32_t row = 0; row < sli_fe_runtime_cfg.model_input_height; row++) {
+    for (uint32_t col = 0; col < sli_fe_runtime_cfg.model_input_width; col++) {
       int32_t value = (int32_t)in_cam_image[cam_row_base + col] - 128;
       if (value < -128) { value = -128; }
       if (value >  127) { value =  127; }
       buffer[dst_idx++] = (int8_t)value;
     }
-    cam_row_base += SL_ML_CAM_IMAGE_WIDTH;
+    cam_row_base += sli_fe_runtime_cfg.camera_image_width;
   }
-#endif
+}
 
   return SL_STATUS_OK;
 }
@@ -479,24 +563,24 @@ sl_status_t sli_ml_image_feature_generation_get_image_quantized(uint8_t *in_cam_
  ******************************************************************************/
 sl_status_t sl_ml_image_feature_generation_get_image_raw_float32(uint8_t *in_cam_image, float *buffer, size_t num_elements)
 {
-  if ((int)num_elements != SL_ML_MODEL_INPUT_IMG_BUFFER_LENGTH) {
+  if (num_elements != sli_model_input_img_buffer_length) {
     return SL_STATUS_INVALID_PARAMETER;
   }
 
-#if SL_ML_IMAGE_CROP_USE_LUT
-  for (int i = 0; i < SL_ML_MODEL_INPUT_IMG_BUFFER_LENGTH; i++) {
+if (sli_fe_runtime_cfg.crop_use_lut) {
+  for (size_t i = 0; i < sli_model_input_img_buffer_length; i++) {
     buffer[i] = (float)in_cam_image[crop_buffer[i]];
   }
-#else
+} else {
   int dst_idx = 0;
-  uint16_t cam_row_base = SL_ML_CROP_OFFSET_Y * SL_ML_CAM_IMAGE_WIDTH + SL_ML_CROP_OFFSET_X;
-  for (int row = 0; row < SL_ML_MODEL_INPUT_HEIGHT; row++) {
-    for (int col = 0; col < SL_ML_MODEL_INPUT_WIDTH; col++) {
+  uint16_t cam_row_base = sli_crop_offset_y * sli_fe_runtime_cfg.camera_image_width + sli_crop_offset_x;
+  for (uint32_t row = 0; row < sli_fe_runtime_cfg.model_input_height; row++) {
+    for (uint32_t col = 0; col < sli_fe_runtime_cfg.model_input_width; col++) {
       buffer[dst_idx++] = (float)in_cam_image[cam_row_base + col];
     }
-    cam_row_base += SL_ML_CAM_IMAGE_WIDTH;
+    cam_row_base += sli_fe_runtime_cfg.camera_image_width;
   }
-#endif
+}
 
   return SL_STATUS_OK;
 }
@@ -509,7 +593,7 @@ void sl_ml_convert_rgb565_to_gray(uint8_t* img)
     const uint8_t *src = img;
     uint8_t *dst = img;
 
-    for(uint32_t pixel_count = SL_ML_CAM_IMG_LENGTH; pixel_count > 0; --pixel_count)
+    for(uint32_t pixel_count = sli_cam_img_length; pixel_count > 0; --pixel_count)
     {
         uint16_t lb = src[0];
         uint16_t hb = src[1];

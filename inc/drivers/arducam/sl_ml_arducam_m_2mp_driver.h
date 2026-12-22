@@ -19,15 +19,23 @@
 
 #include <stdbool.h>
 #include <stdlib.h>
+#include "em_device.h"
 
+#if defined(_SILICON_LABS_32B_SERIES_3)
+#include "sl_i2cspm.h"
+#else
 #include "em_i2c.h"
+#endif
 
 #include "sl_status.h"
 #include "sl_sleeptimer.h"
 #include "sl_udelay.h"
 
-// This provides the platform-specific defines
-#include "sl_ml_arducam_config.h"
+#if defined(_SILICON_LABS_32B_SERIES_3)
+#include "sl_ml_arducam_config_series_3.h"
+#else
+#include "sl_ml_arducam_config_series_2.h"
+#endif
 
 #include "sl_ml_arducam_types.h"
 #include "sl_ml_ov2640.h"
@@ -78,7 +86,7 @@
 
 #define ARDUCHIP_REG_FIFO           0x04  // FIFO and I2C control
 #define FIFO_CLEAR_MASK             0x01  // clear FIFO write done flag
-#define FIFO_START_MASK             0x02  // start catpure
+#define FIFO_START_MASK             0x02  // start capture
 #define FIFO_RDPTR_RST_MASK         0x10  // reset FIFO write pointer
 #define FIFO_WRPTR_RST_MASK         0x20  // reset FIFO read pointer
 
@@ -111,7 +119,7 @@
 #define FIFO_SIZE3                  0x44  //Camera write FIFO size[18:16]
 
 
-typedef enum 
+typedef enum
 {
     CAMERA_STATE_IDLE,
     CAMERA_STATE_CAPTURING,
@@ -120,17 +128,17 @@ typedef enum
     CAMERA_STATE_READ_COMPLETE
 } camera_state_t;
 
-typedef struct 
+typedef struct
 {
     uint32_t image_size_bytes;              // The length of the output image in bytes
     arducam_data_format_t data_format;      // Image data format
 
-    struct 
+    struct
     {
         uint8_t* start;                     // Start of the image buffer given to  arducam_init()
         uint8_t* end;                       // End of the image buffer given to  arducam_init()
         uint8_t* head;                      // Next image buffer address to write in the local buffer (Camera FIFO -> SPI -> head)
-        uint8_t* tail;                      // Next image buffer to return to app 
+        uint8_t* tail;                      // Next image buffer to return to app
         volatile uint32_t local_count;      // Number of images buffered on the device, ready to be used by the firmware
         uint32_t read_length;               // The number of image bytes to read from the camera
         uint32_t read_buffer_offset;        // The offset into the read buffer (this is required so we can expand RGB88 images in-place)
@@ -141,7 +149,7 @@ typedef struct
     bool is_initialized;                    // Has the driver been initialized?
     bool is_image_locked;                   // Is am image currently being used by the application?
     volatile bool is_started;               // Has image capturing been enabled?
-    volatile camera_state_t state;   
+    volatile camera_state_t state;
     volatile bool is_spi_active;            // Is the MCU actively using the SPI bus?
 
     bool add_dummy_byte_to_burst_read;      // Older Arducam versions do not require a dummy byte between the burst read command and RX data
@@ -171,10 +179,10 @@ typedef __PACKED_STRUCT
 /***************************************************************************//**
  * @brief
  *  Driver function to initialize arducam camera.
- * 
- * @param[in] config 
+ *
+ * @param[in] config
  *  @ref arducam_config_t driver configuration
- * 
+ *
  * @return
  *  @ref sl_status_t SL_STATUS_OK for successful initialization of camera driver.
  ******************************************************************************/
@@ -183,7 +191,7 @@ sl_status_t slx_ml_arducam_driver_init(const arducam_config_t* config);
 /***************************************************************************//**
  * @brief
  *  Driver function to de-initialize arducam camera.
- * 
+ *
  * @return
  *  @ref sl_status_t SL_STATUS_OK for successful initialization of camera driver.
  ******************************************************************************/
@@ -192,13 +200,13 @@ sl_status_t slx_ml_arducam_driver_deinit();
 /***************************************************************************//**
  * @brief
  *  Camera driver function used to write single i2c register.
- * 
- * @param[in] addr 
+ *
+ * @param[in] addr
  *  Address to start writing value on register.
- * 
- * @param[in] data 
+ *
+ * @param[in] data
  *  Data to write value on register.
- * 
+ *
  * @return
  *  @ref sl_status_t SL_STATUS_OK for successful completion.
  ******************************************************************************/
@@ -207,13 +215,13 @@ sl_status_t slx_ml_arducam_driver_i2c_write_reg(uint8_t addr, uint8_t data);
 /***************************************************************************//**
  * @brief
  *  Camera driver function used to read single i2c register.
- * 
- * @param[in] addr 
+ *
+ * @param[in] addr
  *  Address to start reading value from register.
- * 
- * @param[out] val 
+ *
+ * @param[out] val
  *  value on register at given address.
- * 
+ *
  * @return
  *  @ref sl_status_t SL_STATUS_OK for successful completion.
  ******************************************************************************/
@@ -223,16 +231,16 @@ sl_status_t slx_ml_arducam_driver_i2c_read_reg(uint8_t addr, uint8_t *val);
  * @brief
  *  Camera driver function used to write i2c registers.
  *  This can be used to set multiple registers.
- * 
- * @param[in] regs 
+ *
+ * @param[in] regs
  *  @ref reg_addr_value_t Pointer to hold look up Addresses, values.
- * 
- * @param[in] action_list 
+ *
+ * @param[in] action_list
  *  @ref reg_addr_value_t Pointer to array holding address, values to write registers.
- * 
- * @param[out] action_list_len 
+ *
+ * @param[out] action_list_len
  *  Length of action list.
- * 
+ *
  * @return
  *  @ref sl_status_t SL_STATUS_OK for successful completion.
  ******************************************************************************/
@@ -241,13 +249,13 @@ sl_status_t slx_ml_arducam_driver_i2c_write_regs(const reg_addr_value_t *regs, c
 /***************************************************************************//**
  * @brief
  *  Camera driver function used to write single spi register.
- * 
- * @param[in] addr 
+ *
+ * @param[in] addr
  *  Address to start writing value on register.
- * 
- * @param[in] data 
+ *
+ * @param[in] data
  *  Data to write value on register.
- * 
+ *
  * @return
  *  @ref sl_status_t SL_STATUS_OK for successful completion.
  ******************************************************************************/
@@ -256,13 +264,13 @@ sl_status_t slx_ml_arducam_driver_spi_write_reg(uint8_t addr, uint8_t data);
 /***************************************************************************//**
  * @brief
  *  Camera driver function used to read single spi register.
- * 
- * @param[in] addr 
+ *
+ * @param[in] addr
  *  Address to start reading value from register.
- * 
- * @param[out] data_ptr 
+ *
+ * @param[out] data_ptr
  *  pointer to hold value on register at given address.
- * 
+ *
  * @return
  *  @ref sl_status_t SL_STATUS_OK for successful completion.
  ******************************************************************************/
@@ -271,15 +279,15 @@ sl_status_t slx_ml_arducam_driver_spi_read_reg(uint8_t addr, uint8_t *data_ptr);
 /***************************************************************************//**
  * @brief
  *  Camera driver function used to read spi buffer in burst mode.
- *  SPI Burst Mode can significantly boost data transfer efficiency by sending multiple 
+ *  SPI Burst Mode can significantly boost data transfer efficiency by sending multiple
  *  bytes continuously after a single command.
- * 
- * @param[out] buffer 
+ *
+ * @param[out] buffer
  *  Pointer holding buffer to fill.
- * 
- * @param[out] length 
+ *
+ * @param[out] length
  *  Length of data to read.
- * 
+ *
  * @return
  *  @ref sl_status_t SL_STATUS_OK for successful completion.
  ******************************************************************************/
@@ -288,10 +296,10 @@ sl_status_t slx_ml_arducam_driver_spi_burst_read(uint8_t *buffer, uint32_t lengt
 /***************************************************************************//**
  * @brief
  *  Provides camera buffer fifo size.
- * 
- * @param[out] size_ptr 
+ *
+ * @param[out] size_ptr
  *  Size of fifo buffer.
- * 
+ *
  * @return
  *  @ref sl_status_t SL_STATUS_OK for successful completion.
  ******************************************************************************/
@@ -299,14 +307,14 @@ sl_status_t slx_ml_arducam_driver_get_fifo_size(uint32_t *size_ptr);
 
 /***************************************************************************//**
  * @brief
- *  Clear spesific bits on spi register.
- * 
- * @param[in] addr 
+ *  Clear specific bits on spi register.
+ *
+ * @param[in] addr
  *  Address to start spi register.
- * 
- * @param[in] bits 
+ *
+ * @param[in] bits
  *  Reference bits to clear.
- * 
+ *
  * @return
  *  @ref sl_status_t SL_STATUS_OK for successful completion.
  ******************************************************************************/
@@ -314,14 +322,14 @@ sl_status_t slx_ml_arducam_driver_spi_clear_bit(uint8_t addr, uint8_t bits);
 
 /***************************************************************************//**
  * @brief
- *  Set spesific bits on spi register.
- * 
- * @param[in] addr 
+ *  Set specific bits on spi register.
+ *
+ * @param[in] addr
  *  Address to start spi register.
- * 
- * @param[in] bits 
+ *
+ * @param[in] bits
  *  Reference bits to set.
- * 
+ *
  * @return
  *  @ref sl_status_t SL_STATUS_OK for successful completion.
  ******************************************************************************/
@@ -334,13 +342,12 @@ sl_status_t slx_ml_arducam_driver_spi_set_bit(uint8_t addr, uint8_t bits);
 /***************************************************************************//**
  * @brief
  *  Driver function to transfer data to I2C peripheral register.
- * 
- * @param[in] seq 
- *  @ref I2C_TransferSeq_TypeDef Buffers used to hold data to send from or 
+ *
+ * @param[in] seq
+ *  @ref I2C_TransferSeq_TypeDef Buffers used to hold data to send from or
  *  receive into, depending on sequence type
- * 
+ *
  * @return
  *  @ref sl_status_t SL_STATUS_OK for successful completion.
  ******************************************************************************/
 sl_status_t sli_do_i2c_transfer(I2C_TransferSeq_TypeDef *seq);
-

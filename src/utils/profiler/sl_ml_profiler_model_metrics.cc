@@ -2,7 +2,7 @@
  * @file
  *   sl_ml_profiler_model_metrics.cc
  * @brief
- *   Computes model profiler metrics .
+ *   Per-operator MAC/op estimators and shape helpers for the ML profiler.
  *******************************************************************************
  * # License
  * <b>Copyright 2025 Silicon Laboratories Inc. www.silabs.com</b>
@@ -18,7 +18,6 @@
  ******************************************************************************/
 #include "sl_ml_silabs_profiler.h"
 #include <cstring>   // for memset
-#include "micro_allocator.h"
 
 using namespace tflite;
 
@@ -26,16 +25,40 @@ namespace sl {
 namespace ml {
 
 /***************************************************************************//**
- * @brief Estimated activation ops added by a fused activation.
+ * @brief
+ *    Return the eval tensor for @p tensor_id from the wired interpreter.
  *
- * For ReLU-family activations we approximate with two comparisons per element
- * (min/max or clamp). For NONE we add nothing.
+ * @param[in] tensor_id
+ *    Zero-based eval tensor index.
  *
- * @param activation TFLite flatbuffer activation enum.
- * @param count      Number of elements affected by the activation.
- * @return Estimated extra scalar ops contributed by the activation.
+ * @return
+ *    Pointer to the eval tensor, or `nullptr` when the interpreter is not wired.
  ******************************************************************************/
-uint32_t SilabsProfiler::add_activation_ops(tflite::ActivationFunctionType activation, int count)
+const TfLiteEvalTensor* SilabsProfiler::sli_ml_profiler_eval_tensor(int tensor_id) const
+{
+    if (!interpreter_profiler) {
+        return nullptr;
+    }
+    return interpreter_profiler->GetEvalTensor(tensor_id);
+}
+
+/***************************************************************************//**
+ * @brief
+ *    Return extra scalar op count for a fused activation over @p count elements.
+ *
+ * @details
+ *    For ReLU-family activations this approximates two comparisons per element
+ *    (min/max or clamp). For `ActivationFunctionType_NONE` this returns 0.
+ *
+ * @param[in] activation
+ *    TFLite flatbuffer activation enum fused after the current operator.
+ * @param[in] count
+ *    Number of elements affected by the activation.
+ *
+ * @return
+ *    Estimated extra scalar ops contributed by the activation.
+ ******************************************************************************/
+uint32_t SilabsProfiler::sli_ml_profiler_act_ops(tflite::ActivationFunctionType activation, int count)
 {
     uint32_t retval = 0;
 
@@ -57,7 +80,9 @@ uint32_t SilabsProfiler::add_activation_ops(tflite::ActivationFunctionType activ
 
 /*************** Helpers *************************************************************************/
 
-// Flat size of an Eval tensor (N*H*W*C...)
+/***************************************************************************//**
+ * @brief Product of eval tensor dimensions (element count).
+ ******************************************************************************/
 static inline uint64_t FlatSize(const TfLiteEvalTensor* t) {
     if (!t || !t->dims) return 0ULL;
     uint64_t n = 1;
@@ -78,7 +103,7 @@ static inline uint64_t FlatSize(const TfLiteEvalTensor* t) {
  * @param t   Eval tensor pointer (may be nullptr).
  * @param dst Output pointer to write shape.
  ******************************************************************************/
-void SilabsProfiler::FillLayerDimsFrom(const TfLiteEvalTensor* t, layer_dimension_t* dst) {
+void SilabsProfiler::sli_ml_profiler_layer_dims(const TfLiteEvalTensor* t, layer_dimension_t* dst) {
     if (!dst) return;
     std::memset(dst, 0, sizeof(*dst));
     if (!t || !t->dims) return;
@@ -91,22 +116,22 @@ void SilabsProfiler::FillLayerDimsFrom(const TfLiteEvalTensor* t, layer_dimensio
 
     // TFLM commonly uses NHWC for 4D tensors
     switch (a->size) {
-        case 4: 
+        case 4:
             dst->shape[0] = a->data[0];
             dst->shape[1] = a->data[1];
             dst->shape[2] = a->data[2];
-            dst->shape[3] = a->data[3]; 
+            dst->shape[3] = a->data[3];
             break;
-        case 3: 
+        case 3:
             dst->shape[0] = a->data[0];
             dst->shape[1] = a->data[1];
             dst->shape[2] = a->data[2];
             break;
-        case 2: 
+        case 2:
             dst->shape[0] = a->data[0];
             dst->shape[1] = a->data[1];
             break;
-        case 1: 
+        case 1:
             dst->shape[0] = a->data[0];
             break;
     }
@@ -124,13 +149,13 @@ void SilabsProfiler::FillLayerDimsFrom(const TfLiteEvalTensor* t, layer_dimensio
  * @param macs MAC count for the op.
  * @param ops  Scalar op count for the op.
  ******************************************************************************/
-void SilabsProfiler::NoteShapesAndCounters(const TfLiteEvalTensor* in,
+void SilabsProfiler::sli_ml_profiler_note_op(const TfLiteEvalTensor* in,
                                          const TfLiteEvalTensor* out,
                                          uint64_t macs,
                                          uint64_t ops) {
 
-    FillLayerDimsFrom(in,  &event_info.input_shape);
-    FillLayerDimsFrom(out, &event_info.output_shape);
+    sli_ml_profiler_layer_dims(in,  &event_info.input_shape);
+    sli_ml_profiler_layer_dims(out, &event_info.output_shape);
     event_info.macs = macs;
     event_info.ops  = ops;
 }
@@ -141,7 +166,7 @@ void SilabsProfiler::NoteShapesAndCounters(const TfLiteEvalTensor* in,
  * Copies input/output shapes into event_info and records MAC/OP counts.
  * @param op Flatbuffer operator descriptor for FULLY_CONNECTED.
  ******************************************************************************/
-void SilabsProfiler::calculate_fully_connected(const tflite::Operator* op)
+void SilabsProfiler::sli_ml_profiler_op_fc(const tflite::Operator* op)
 {
     const int kWeightsTensor = 1;
     const int kOutputTensor  = 0;
@@ -150,11 +175,11 @@ void SilabsProfiler::calculate_fully_connected(const tflite::Operator* op)
 
     if (!interpreter_profiler) return;
 
-    const TfLiteEvalTensor* input_tensor   = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kInputTensor));
-    const TfLiteEvalTensor* weights_tensor = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kWeightsTensor));
-    const TfLiteEvalTensor* output_tensor  = interpreter_profiler->GetEvalTensor(op->outputs()->Get(kOutputTensor));
+    const TfLiteEvalTensor* input_tensor   = sli_ml_profiler_eval_tensor(op->inputs()->Get(kInputTensor));
+    const TfLiteEvalTensor* weights_tensor = sli_ml_profiler_eval_tensor(op->inputs()->Get(kWeightsTensor));
+    const TfLiteEvalTensor* output_tensor  = sli_ml_profiler_eval_tensor(op->outputs()->Get(kOutputTensor));
     const TfLiteEvalTensor* bias_tensor    = (op->inputs()->size() > kBiasTensor)
-                                           ? interpreter_profiler->GetEvalTensor(op->inputs()->Get(kBiasTensor))
+                                           ? sli_ml_profiler_eval_tensor(op->inputs()->Get(kBiasTensor))
                                            : nullptr;
 
     const int output_depth = output_tensor->dims->data[output_tensor->dims->size - 1];
@@ -168,13 +193,13 @@ void SilabsProfiler::calculate_fully_connected(const tflite::Operator* op)
 
     // Fused activation from FlatBuffer options
     if (const auto* opts = op->builtin_options_as_FullyConnectedOptions()) {
-        ops += static_cast<uint64_t>(add_activation_ops(opts->fused_activation_function(),
+        ops += static_cast<uint64_t>(sli_ml_profiler_act_ops(opts->fused_activation_function(),
                                                         output_depth));
     }
 
     //printf("MACs: %llu\n", (unsigned long long)macs);
     //printf("OPs: %llu\n",  (unsigned long long)ops);
-    NoteShapesAndCounters(input_tensor, output_tensor, macs, ops);
+    sli_ml_profiler_note_op(input_tensor, output_tensor, macs, ops);
 }
 
 /***************************************************************************//**
@@ -183,7 +208,7 @@ void SilabsProfiler::calculate_fully_connected(const tflite::Operator* op)
  * Uses NHWC dims from tensors; includes fused activation cost when present.
  * @param op Flatbuffer operator descriptor for CONV_2D.
  ******************************************************************************/
-void SilabsProfiler::calculate_conv2d(const tflite::Operator* op)
+void SilabsProfiler::sli_ml_profiler_op_conv2d(const tflite::Operator* op)
 {
     const int kInputTensor  = 0;
     const int kFilterTensor = 1;
@@ -192,11 +217,11 @@ void SilabsProfiler::calculate_conv2d(const tflite::Operator* op)
 
     if (!interpreter_profiler) return;
 
-    const TfLiteEvalTensor* input_tensor  = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kInputTensor));
-    const TfLiteEvalTensor* filter_tensor = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kFilterTensor));
-    const TfLiteEvalTensor* output_tensor = interpreter_profiler->GetEvalTensor(op->outputs()->Get(kOutputTensor));
+    const TfLiteEvalTensor* input_tensor  = sli_ml_profiler_eval_tensor(op->inputs()->Get(kInputTensor));
+    const TfLiteEvalTensor* filter_tensor = sli_ml_profiler_eval_tensor(op->inputs()->Get(kFilterTensor));
+    const TfLiteEvalTensor* output_tensor = sli_ml_profiler_eval_tensor(op->outputs()->Get(kOutputTensor));
     const TfLiteEvalTensor* bias_tensor   = (op->inputs()->size() > kBiasTensor)
-                                           ? interpreter_profiler->GetEvalTensor(op->inputs()->Get(kBiasTensor))
+                                           ? sli_ml_profiler_eval_tensor(op->inputs()->Get(kBiasTensor))
                                            : nullptr;
 
     const int input_depth   = input_tensor->dims->data[3];
@@ -216,12 +241,12 @@ void SilabsProfiler::calculate_conv2d(const tflite::Operator* op)
     // Fused activation from FlatBuffer options
     if (const auto* opts = op->builtin_options_as_Conv2DOptions()) {
         const int out_elems = output_height * output_width * output_depth;
-        ops += static_cast<uint64_t>(add_activation_ops(opts->fused_activation_function(),
+        ops += static_cast<uint64_t>(sli_ml_profiler_act_ops(opts->fused_activation_function(),
                                                         out_elems));
     }
     //printf("MACs: %llu\n", (unsigned long long)macs);
     //printf("OPs: %llu\n",  (unsigned long long)ops);
-    NoteShapesAndCounters(input_tensor, output_tensor, macs, ops);
+    sli_ml_profiler_note_op(input_tensor, output_tensor, macs, ops);
 }
 
 /***************************************************************************//**
@@ -229,7 +254,7 @@ void SilabsProfiler::calculate_conv2d(const tflite::Operator* op)
  *
  * @param op Flatbuffer operator descriptor for TRANSPOSE_CONV.
  ******************************************************************************/
-void SilabsProfiler::calculate_transpose_conv(const tflite::Operator* op)
+void SilabsProfiler::sli_ml_profiler_op_tconv(const tflite::Operator* op)
 {
     // TFLite ordering for TRANSPOSE_CONV: [output_shape, filter, input, (optional) bias]
     const int kFilterTensor = 1;
@@ -239,11 +264,11 @@ void SilabsProfiler::calculate_transpose_conv(const tflite::Operator* op)
 
     if (!interpreter_profiler) return;
 
-    const TfLiteEvalTensor* filter = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kFilterTensor));
-    const TfLiteEvalTensor* input  = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kInputTensor));
-    const TfLiteEvalTensor* output = interpreter_profiler->GetEvalTensor(op->outputs()->Get(kOutputTensor));
+    const TfLiteEvalTensor* filter = sli_ml_profiler_eval_tensor(op->inputs()->Get(kFilterTensor));
+    const TfLiteEvalTensor* input  = sli_ml_profiler_eval_tensor(op->inputs()->Get(kInputTensor));
+    const TfLiteEvalTensor* output = sli_ml_profiler_eval_tensor(op->outputs()->Get(kOutputTensor));
     const TfLiteEvalTensor* bias   = (op->inputs()->size() > kBiasTensor)
-                                   ? interpreter_profiler->GetEvalTensor(op->inputs()->Get(kBiasTensor))
+                                   ? sli_ml_profiler_eval_tensor(op->inputs()->Get(kBiasTensor))
                                    : nullptr;
 
     const int in_h  = input->dims->data[1];
@@ -262,7 +287,7 @@ void SilabsProfiler::calculate_transpose_conv(const tflite::Operator* op)
 
     printf("MACs: %llu\n", (unsigned long long)macs);
     printf("OPs: %llu\n",  (unsigned long long)ops);
-    NoteShapesAndCounters(input, output, macs, ops);
+    sli_ml_profiler_note_op(input, output, macs, ops);
 }
 
 /***************************************************************************//**
@@ -271,7 +296,7 @@ void SilabsProfiler::calculate_transpose_conv(const tflite::Operator* op)
  * Includes fused activation cost when present.
  * @param op Flatbuffer operator descriptor for DEPTHWISE_CONV_2D.
  ******************************************************************************/
-void SilabsProfiler::calculate_depthwise_conv2d(const tflite::Operator* op)
+void SilabsProfiler::sli_ml_profiler_op_dwconv(const tflite::Operator* op)
 {
     const int kInputTensor  = 0;
     const int kFilterTensor = 1;
@@ -280,11 +305,11 @@ void SilabsProfiler::calculate_depthwise_conv2d(const tflite::Operator* op)
 
     if (!interpreter_profiler) return;
 
-    const TfLiteEvalTensor* input  = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kInputTensor));
-    const TfLiteEvalTensor* filter = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kFilterTensor));
-    const TfLiteEvalTensor* output = interpreter_profiler->GetEvalTensor(op->outputs()->Get(kOutputTensor));
+    const TfLiteEvalTensor* input  = sli_ml_profiler_eval_tensor(op->inputs()->Get(kInputTensor));
+    const TfLiteEvalTensor* filter = sli_ml_profiler_eval_tensor(op->inputs()->Get(kFilterTensor));
+    const TfLiteEvalTensor* output = sli_ml_profiler_eval_tensor(op->outputs()->Get(kOutputTensor));
     const TfLiteEvalTensor* bias   = (op->inputs()->size() > kBiasTensor)
-                                   ? interpreter_profiler->GetEvalTensor(op->inputs()->Get(kBiasTensor))
+                                   ? sli_ml_profiler_eval_tensor(op->inputs()->Get(kBiasTensor))
                                    : nullptr;
 
     const int filt_h = filter->dims->data[1];
@@ -300,13 +325,13 @@ void SilabsProfiler::calculate_depthwise_conv2d(const tflite::Operator* op)
 
     if (const auto* opts = op->builtin_options_as_DepthwiseConv2DOptions()) {
         const int out_elems = out_h * out_w * out_c;
-        ops += static_cast<uint64_t>(add_activation_ops(opts->fused_activation_function(),
+        ops += static_cast<uint64_t>(sli_ml_profiler_act_ops(opts->fused_activation_function(),
                                                         out_elems));
     }
 
     //printf("MACs: %llu\n", (unsigned long long)macs);
     //printf("OPs: %llu\n",  (unsigned long long)ops);
-    NoteShapesAndCounters(input, output, macs, ops);
+    sli_ml_profiler_note_op(input, output, macs, ops);
 }
 
 /***************************************************************************//**
@@ -314,15 +339,15 @@ void SilabsProfiler::calculate_depthwise_conv2d(const tflite::Operator* op)
  *
  * @param op Flatbuffer operator descriptor for MAX_POOL_2D.
  ******************************************************************************/
-void SilabsProfiler::calculate_max_pool2d(const tflite::Operator* op)
+void SilabsProfiler::sli_ml_profiler_op_maxpool(const tflite::Operator* op)
 {
     const int kInputTensor  = 0;
     const int kOutputTensor = 0;
 
     if (!interpreter_profiler) return;
 
-    const TfLiteEvalTensor* input  = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kInputTensor));
-    const TfLiteEvalTensor* output = interpreter_profiler->GetEvalTensor(op->outputs()->Get(kOutputTensor));
+    const TfLiteEvalTensor* input  = sli_ml_profiler_eval_tensor(op->inputs()->Get(kInputTensor));
+    const TfLiteEvalTensor* output = sli_ml_profiler_eval_tensor(op->outputs()->Get(kOutputTensor));
 
     const int out_h = output->dims->data[1];
     const int out_w = output->dims->data[2];
@@ -339,13 +364,13 @@ void SilabsProfiler::calculate_max_pool2d(const tflite::Operator* op)
 
     if (const auto* opts = op->builtin_options_as_Pool2DOptions()) {
         const int out_elems = out_h * out_w * out_c;
-        ops += static_cast<uint64_t>(add_activation_ops(opts->fused_activation_function(),
+        ops += static_cast<uint64_t>(sli_ml_profiler_act_ops(opts->fused_activation_function(),
                                                         out_elems));
     }
 
     //printf("MACs: %llu\n", (unsigned long long)macs);
     //printf("OPs: %llu\n",  (unsigned long long)ops);
-    NoteShapesAndCounters(input, output, macs, ops);
+    sli_ml_profiler_note_op(input, output, macs, ops);
 }
 
 /***************************************************************************//**
@@ -353,15 +378,15 @@ void SilabsProfiler::calculate_max_pool2d(const tflite::Operator* op)
  *
  * @param op Flatbuffer operator descriptor for AVERAGE_POOL_2D.
  ******************************************************************************/
-void SilabsProfiler::calculate_average_pool2d(const tflite::Operator* op)
+void SilabsProfiler::sli_ml_profiler_op_avgpool(const tflite::Operator* op)
 {
     const int kInputTensor  = 0;
     const int kOutputTensor = 0;
 
     if (!interpreter_profiler) return;
 
-    const TfLiteEvalTensor* input  = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kInputTensor));
-    const TfLiteEvalTensor* output = interpreter_profiler->GetEvalTensor(op->outputs()->Get(kOutputTensor));
+    const TfLiteEvalTensor* input  = sli_ml_profiler_eval_tensor(op->inputs()->Get(kInputTensor));
+    const TfLiteEvalTensor* output = sli_ml_profiler_eval_tensor(op->outputs()->Get(kOutputTensor));
 
     const int out_h = output->dims->data[1];
     const int out_w = output->dims->data[2];
@@ -378,13 +403,13 @@ void SilabsProfiler::calculate_average_pool2d(const tflite::Operator* op)
 
     if (const auto* opts = op->builtin_options_as_Pool2DOptions()) {
         const int out_elems = out_h * out_w * out_c;
-        ops += static_cast<uint64_t>(add_activation_ops(opts->fused_activation_function(),
+        ops += static_cast<uint64_t>(sli_ml_profiler_act_ops(opts->fused_activation_function(),
                                                         out_elems));
     }
 
     //printf("MACs: %llu\n", (unsigned long long)macs);
     //printf("OPs: %llu\n",  (unsigned long long)ops);
-    NoteShapesAndCounters(input, output, macs, ops);
+    sli_ml_profiler_note_op(input, output, macs, ops);
 }
 
 /***************************************************************************//**
@@ -392,15 +417,15 @@ void SilabsProfiler::calculate_average_pool2d(const tflite::Operator* op)
  *
  * @param op Flatbuffer operator descriptor for SOFTMAX.
  ******************************************************************************/
-void SilabsProfiler::calculate_softmax(const tflite::Operator* op)
+void SilabsProfiler::sli_ml_profiler_op_softmax(const tflite::Operator* op)
 {
     const int kInputTensor  = 0;
     const int kOutputTensor = 0;
 
     if (!interpreter_profiler) return;
 
-    const TfLiteEvalTensor* input  = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kInputTensor));
-    const TfLiteEvalTensor* output = interpreter_profiler->GetEvalTensor(op->outputs()->Get(kOutputTensor));
+    const TfLiteEvalTensor* input  = sli_ml_profiler_eval_tensor(op->inputs()->Get(kInputTensor));
+    const TfLiteEvalTensor* output = sli_ml_profiler_eval_tensor(op->outputs()->Get(kOutputTensor));
     const TfLiteIntArray* dims = input->dims;
     const int input_size = dims->data[(dims->size == 2) ? 1 : 0];
 
@@ -409,7 +434,7 @@ void SilabsProfiler::calculate_softmax(const tflite::Operator* op)
 
     //printf("MACs: %llu\n", (unsigned long long)macs);
     //printf("OPs: %llu\n",  (unsigned long long)ops);
-    NoteShapesAndCounters(input, output, macs, ops);
+    sli_ml_profiler_note_op(input, output, macs, ops);
 }
 
 /***************************************************************************//**
@@ -418,27 +443,27 @@ void SilabsProfiler::calculate_softmax(const tflite::Operator* op)
  * Includes fused activation cost when present.
  * @param op Flatbuffer operator descriptor for ADD.
  ******************************************************************************/
-void SilabsProfiler::calculate_add(const tflite::Operator* op)
+void SilabsProfiler::sli_ml_profiler_op_add(const tflite::Operator* op)
 {
     const int kInputTensor0  = 0;
     const int kOutputTensor  = 0;
     if (!interpreter_profiler) return;
 
-    const TfLiteEvalTensor* input0 = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kInputTensor0));
-    const TfLiteEvalTensor* output = interpreter_profiler->GetEvalTensor(op->outputs()->Get(kOutputTensor));
+    const TfLiteEvalTensor* input0 = sli_ml_profiler_eval_tensor(op->inputs()->Get(kInputTensor0));
+    const TfLiteEvalTensor* output = sli_ml_profiler_eval_tensor(op->outputs()->Get(kOutputTensor));
 
     uint64_t macs = 0;
     uint64_t ops  = FlatSize(output); // element-wise add
 
     if (const auto* opts = op->builtin_options_as_AddOptions()) {
         const int out_elems = static_cast<int>(FlatSize(output));
-        ops += static_cast<uint64_t>(add_activation_ops(opts->fused_activation_function(),
+        ops += static_cast<uint64_t>(sli_ml_profiler_act_ops(opts->fused_activation_function(),
                                                         out_elems));
     }
 
     //printf("MACs: %llu\n", (unsigned long long)macs);
     //printf("OPs: %llu\n",  (unsigned long long)ops);
-    NoteShapesAndCounters(input0, output, macs, ops);
+    sli_ml_profiler_note_op(input0, output, macs, ops);
 }
 
 /***************************************************************************//**
@@ -446,21 +471,21 @@ void SilabsProfiler::calculate_add(const tflite::Operator* op)
  *
  * @param op Flatbuffer operator descriptor for QUANTIZE.
  ******************************************************************************/
-void SilabsProfiler::calculate_quantize(const tflite::Operator* op)
+void SilabsProfiler::sli_ml_profiler_op_quantize(const tflite::Operator* op)
 {
     const int kInputTensor  = 0;
     const int kOutputTensor = 0;
     if (!interpreter_profiler) return;
 
-    const TfLiteEvalTensor* input  = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kInputTensor));
-    const TfLiteEvalTensor* output = interpreter_profiler->GetEvalTensor(op->outputs()->Get(kOutputTensor));
+    const TfLiteEvalTensor* input  = sli_ml_profiler_eval_tensor(op->inputs()->Get(kInputTensor));
+    const TfLiteEvalTensor* output = sli_ml_profiler_eval_tensor(op->outputs()->Get(kOutputTensor));
 
     uint64_t macs = 0;
     uint64_t ops  = FlatSize(input) * 4ULL; // divide + add + min + max
 
     //printf("MACs: %llu\n", (unsigned long long)macs);
     //printf("OPs: %llu\n",  (unsigned long long)ops);
-    NoteShapesAndCounters(input, output, macs, ops);
+    sli_ml_profiler_note_op(input, output, macs, ops);
 }
 
 /***************************************************************************//**
@@ -468,21 +493,21 @@ void SilabsProfiler::calculate_quantize(const tflite::Operator* op)
  *
  * @param op Flatbuffer operator descriptor for DEQUANTIZE.
  ******************************************************************************/
-void SilabsProfiler::calculate_dequantize(const tflite::Operator* op)
+void SilabsProfiler::sli_ml_profiler_op_dequant(const tflite::Operator* op)
 {
     const int kInputTensor  = 0;
     const int kOutputTensor = 0;
     if (!interpreter_profiler) return;
 
-    const TfLiteEvalTensor* input  = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kInputTensor));
-    const TfLiteEvalTensor* output = interpreter_profiler->GetEvalTensor(op->outputs()->Get(kOutputTensor));
+    const TfLiteEvalTensor* input  = sli_ml_profiler_eval_tensor(op->inputs()->Get(kInputTensor));
+    const TfLiteEvalTensor* output = sli_ml_profiler_eval_tensor(op->outputs()->Get(kOutputTensor));
 
     uint64_t macs = 0;
     uint64_t ops  = FlatSize(input) * 2ULL; // multiply + subtract
 
     //printf("MACs: %llu\n", (unsigned long long)macs);
     //printf("OPs: %llu\n",  (unsigned long long)ops);
-    NoteShapesAndCounters(input, output, macs, ops);
+    sli_ml_profiler_note_op(input, output, macs, ops);
 }
 
 /***************************************************************************//**
@@ -490,21 +515,21 @@ void SilabsProfiler::calculate_dequantize(const tflite::Operator* op)
  *
  * @param op Flatbuffer operator descriptor for PAD.
  ******************************************************************************/
-void SilabsProfiler::calculate_pad(const tflite::Operator* op)
+void SilabsProfiler::sli_ml_profiler_op_pad(const tflite::Operator* op)
 {
     const int kInputTensor  = 0; // paddings tensor is at 1
     const int kOutputTensor = 0;
     if (!interpreter_profiler) return;
 
-    const TfLiteEvalTensor* input  = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kInputTensor));
-    const TfLiteEvalTensor* output = interpreter_profiler->GetEvalTensor(op->outputs()->Get(kOutputTensor));
+    const TfLiteEvalTensor* input  = sli_ml_profiler_eval_tensor(op->inputs()->Get(kInputTensor));
+    const TfLiteEvalTensor* output = sli_ml_profiler_eval_tensor(op->outputs()->Get(kOutputTensor));
 
     uint64_t macs = 0;
     uint64_t ops  = FlatSize(output) * 6ULL; // 1 move + ~5 comparisons
 
     printf("MACs: %llu\n", (unsigned long long)macs);
     printf("OPs: %llu\n",  (unsigned long long)ops);
-    NoteShapesAndCounters(input, output, macs, ops);
+    sli_ml_profiler_note_op(input, output, macs, ops);
 }
 
 /***************************************************************************//**
@@ -512,14 +537,14 @@ void SilabsProfiler::calculate_pad(const tflite::Operator* op)
  *
  * @param op Flatbuffer operator descriptor for RESHAPE.
  ******************************************************************************/
-void SilabsProfiler::calculate_reshape(const tflite::Operator* op)
+void SilabsProfiler::sli_ml_profiler_op_reshape(const tflite::Operator* op)
 {
     const int kInputTensor  = 0;
     const int kOutputTensor = 0;
     if (!interpreter_profiler) return;
 
-    const TfLiteEvalTensor* input  = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kInputTensor));
-    const TfLiteEvalTensor* output = interpreter_profiler->GetEvalTensor(op->outputs()->Get(kOutputTensor));
+    const TfLiteEvalTensor* input  = sli_ml_profiler_eval_tensor(op->inputs()->Get(kInputTensor));
+    const TfLiteEvalTensor* output = sli_ml_profiler_eval_tensor(op->outputs()->Get(kOutputTensor));
 
     uint64_t macs = 0;
     uint64_t ops  = 0;
@@ -530,7 +555,7 @@ void SilabsProfiler::calculate_reshape(const tflite::Operator* op)
 
     //printf("MACs: %llu\n", (unsigned long long)macs);
     //printf("OPs: %llu\n",  (unsigned long long)ops);
-    NoteShapesAndCounters(input, output, macs, ops);
+    sli_ml_profiler_note_op(input, output, macs, ops);
 }
 
 /***************************************************************************//**
@@ -538,14 +563,14 @@ void SilabsProfiler::calculate_reshape(const tflite::Operator* op)
  *
  * @param op Flatbuffer operator descriptor for MEAN.
  ******************************************************************************/
-void SilabsProfiler::calculate_mean(const tflite::Operator* op)
+void SilabsProfiler::sli_ml_profiler_op_mean(const tflite::Operator* op)
 {
     const int kInputTensor  = 0;
     const int kOutputTensor = 0;
     if (!interpreter_profiler) return;
 
-    const TfLiteEvalTensor* input  = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kInputTensor));
-    const TfLiteEvalTensor* output = interpreter_profiler->GetEvalTensor(op->outputs()->Get(kOutputTensor));
+    const TfLiteEvalTensor* input  = sli_ml_profiler_eval_tensor(op->inputs()->Get(kInputTensor));
+    const TfLiteEvalTensor* output = sli_ml_profiler_eval_tensor(op->outputs()->Get(kOutputTensor));
 
     const uint64_t in_elems  = FlatSize(input);
     const uint64_t out_elems = FlatSize(output);
@@ -562,7 +587,7 @@ void SilabsProfiler::calculate_mean(const tflite::Operator* op)
 
     //printf("MACs: %llu\n", (unsigned long long)macs);
     //printf("OPs: %llu\n",  (unsigned long long)ops);
-    NoteShapesAndCounters(input, output, macs, ops);
+    sli_ml_profiler_note_op(input, output, macs, ops);
 }
 
 /***************************************************************************//**
@@ -570,14 +595,14 @@ void SilabsProfiler::calculate_mean(const tflite::Operator* op)
  *
  * @param op Flatbuffer operator descriptor for RESIZE_NEAREST_NEIGHBOR.
  ******************************************************************************/
-void SilabsProfiler::calculate_resize_nearest_neighbor(const tflite::Operator* op)
+void SilabsProfiler::sli_ml_profiler_op_resize_nn(const tflite::Operator* op)
 {
     const int kInputTensor  = 0;
     const int kOutputTensor = 0;
     if (!interpreter_profiler) return;
 
-    const TfLiteEvalTensor* input  = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kInputTensor));
-    const TfLiteEvalTensor* output = interpreter_profiler->GetEvalTensor(op->outputs()->Get(kOutputTensor));
+    const TfLiteEvalTensor* input  = sli_ml_profiler_eval_tensor(op->inputs()->Get(kInputTensor));
+    const TfLiteEvalTensor* output = sli_ml_profiler_eval_tensor(op->outputs()->Get(kOutputTensor));
 
     const int out_h = output->dims->data[1];
     const int out_w = output->dims->data[2];
@@ -590,7 +615,7 @@ void SilabsProfiler::calculate_resize_nearest_neighbor(const tflite::Operator* o
 
     //printf("MACs: %llu\n", (unsigned long long)macs);
     //printf("OPs: %llu\n",  (unsigned long long)ops);
-    NoteShapesAndCounters(input, output, macs, ops);
+    sli_ml_profiler_note_op(input, output, macs, ops);
 }
 
 /***************************************************************************//**
@@ -598,21 +623,21 @@ void SilabsProfiler::calculate_resize_nearest_neighbor(const tflite::Operator* o
  *
  * @param op Flatbuffer operator descriptor for RELU or RELU6.
  ******************************************************************************/
-void SilabsProfiler::calculate_relu(const tflite::Operator* op)
+void SilabsProfiler::sli_ml_profiler_op_relu(const tflite::Operator* op)
 {
     const int kInputTensor  = 0;
     const int kOutputTensor = 0;
     if (!interpreter_profiler) return;
 
-    const TfLiteEvalTensor* input  = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kInputTensor));
-    const TfLiteEvalTensor* output = interpreter_profiler->GetEvalTensor(op->outputs()->Get(kOutputTensor));
+    const TfLiteEvalTensor* input  = sli_ml_profiler_eval_tensor(op->inputs()->Get(kInputTensor));
+    const TfLiteEvalTensor* output = sli_ml_profiler_eval_tensor(op->outputs()->Get(kOutputTensor));
 
     uint64_t macs = 0;
     uint64_t ops  = FlatSize(input) * 2ULL; // clamp lower/upper
 
     //printf("MACs: %llu\n", (unsigned long long)macs);
     //printf("OPs: %llu\n",  (unsigned long long)ops);
-    NoteShapesAndCounters(input, output, macs, ops);
+    sli_ml_profiler_note_op(input, output, macs, ops);
 }
 
 /***************************************************************************//**
@@ -621,27 +646,27 @@ void SilabsProfiler::calculate_relu(const tflite::Operator* op)
  * Includes fused activation cost when present.
  * @param op Flatbuffer operator descriptor for MUL.
  ******************************************************************************/
-void SilabsProfiler::calculate_multiply(const tflite::Operator* op)
+void SilabsProfiler::sli_ml_profiler_op_mul(const tflite::Operator* op)
 {
     const int kInputTensor0  = 0;
     const int kOutputTensor  = 0;
     if (!interpreter_profiler) return;
 
-    const TfLiteEvalTensor* input0 = interpreter_profiler->GetEvalTensor(op->inputs()->Get(kInputTensor0));
-    const TfLiteEvalTensor* output = interpreter_profiler->GetEvalTensor(op->outputs()->Get(kOutputTensor));
+    const TfLiteEvalTensor* input0 = sli_ml_profiler_eval_tensor(op->inputs()->Get(kInputTensor0));
+    const TfLiteEvalTensor* output = sli_ml_profiler_eval_tensor(op->outputs()->Get(kOutputTensor));
 
     uint64_t macs = 0;
     uint64_t ops  = FlatSize(output); // element-wise multiply
 
     if (const auto* opts = op->builtin_options_as_MulOptions()) {
         const int out_elems = static_cast<int>(FlatSize(output));
-        ops += static_cast<uint64_t>(add_activation_ops(opts->fused_activation_function(),
+        ops += static_cast<uint64_t>(sli_ml_profiler_act_ops(opts->fused_activation_function(),
                                                         out_elems));
     }
 
     //printf("MACs: %llu\n", (unsigned long long)macs);
     //printf("OPs: %llu\n",  (unsigned long long)ops);
-    NoteShapesAndCounters(input0, output, macs, ops);
+    sli_ml_profiler_note_op(input0, output, macs, ops);
 }
 
 /***************************************************************************//**
@@ -653,7 +678,7 @@ void SilabsProfiler::calculate_multiply(const tflite::Operator* op)
  *
  * @return true on success.
  ******************************************************************************/
-bool SilabsProfiler::update_start_event_info()
+bool SilabsProfiler::sli_ml_profiler_evt_start_fill()
 {
     event_info.line_number = 0; // TODO
     event_info.function_name = op_name_;
@@ -665,64 +690,51 @@ bool SilabsProfiler::update_start_event_info()
     if (!interpreter_profiler || !model_profiler) {
         return false;
     }
-    // ================== MODEL GRAPH START ===============================
-    const int subgraph_index = interpreter_profiler->graph_.GetCurrentSubgraphIndex();
-    const auto* subgraph = model_profiler->subgraphs()->Get(subgraph_index);
-    if (subgraph == nullptr || subgraph->operators() == nullptr) {
+
+    const tflite::Operator* op = nullptr;
+    tflite::BuiltinOperator builtin_code = tflite::BuiltinOperator_CUSTOM;
+
+    if (!sli_ml_profiler_tflm_resolve_current_op(model_profiler,
+                                                interpreter_profiler,
+                                                operator_num_in_model_,
+                                                &op,
+                                                &builtin_code)) {
         return false;
     }
-    //int op_index = interpreter_profiler->graph_.GetCurrentOperatorIndex();
-    // Obtain runtime registration (for builtin_code) from allocations when available.
-    const SubgraphAllocations* allocations = interpreter_profiler->graph_.GetAllocations();
-    const NodeAndRegistration* node_and_regs = nullptr;
-    if (allocations != nullptr && subgraph_index >= 0) {
-        node_and_regs = allocations[subgraph_index].node_and_registrations;
-    }
-
-    const NodeAndRegistration* node_and_registration = nullptr;
-    //if (node_and_regs != nullptr && operator_num_in_model_ >= 0) { //op_index
-    node_and_registration = &node_and_regs[operator_num_in_model_];
-    //}
-
-    const tflite::Operator* op = subgraph->operators()->Get(operator_num_in_model_);
-
-    //if (node_and_registration != nullptr && node_and_registration->registration != nullptr) {
-    tflite::BuiltinOperator builtin_code = static_cast<tflite::BuiltinOperator>(node_and_registration->registration->builtin_code);
-    // ================== MODEL GRAPH END ===============================
 
     if (builtin_code == tflite::BuiltinOperator_FULLY_CONNECTED) {
-        calculate_fully_connected(op);
+        sli_ml_profiler_op_fc(op);
     } else if (builtin_code == tflite::BuiltinOperator_CONV_2D) {
-        calculate_conv2d(op);
+        sli_ml_profiler_op_conv2d(op);
     } else if (builtin_code == tflite::BuiltinOperator_DEPTHWISE_CONV_2D) {
-        calculate_depthwise_conv2d(op);
+        sli_ml_profiler_op_dwconv(op);
     } else if (builtin_code == tflite::BuiltinOperator_TRANSPOSE_CONV) {
-        calculate_transpose_conv(op);
+        sli_ml_profiler_op_tconv(op);
     } else if (builtin_code == tflite::BuiltinOperator_MAX_POOL_2D) {
-        calculate_max_pool2d(op);
+        sli_ml_profiler_op_maxpool(op);
     } else if (builtin_code == tflite::BuiltinOperator_AVERAGE_POOL_2D) {
-        calculate_average_pool2d(op);
+        sli_ml_profiler_op_avgpool(op);
     } else if (builtin_code == tflite::BuiltinOperator_SOFTMAX) {
-        calculate_softmax(op);
+        sli_ml_profiler_op_softmax(op);
     } else if (builtin_code == tflite::BuiltinOperator_ADD) {
-        calculate_add(op);
+        sli_ml_profiler_op_add(op);
     } else if (builtin_code == tflite::BuiltinOperator_MEAN) {
-        calculate_mean(op);
+        sli_ml_profiler_op_mean(op);
     } else if (builtin_code == tflite::BuiltinOperator_RESIZE_NEAREST_NEIGHBOR) {
-        calculate_resize_nearest_neighbor(op);
+        sli_ml_profiler_op_resize_nn(op);
     } else if (builtin_code == tflite::BuiltinOperator_RELU ||
                builtin_code == tflite::BuiltinOperator_RELU6) {
-        calculate_relu(op);
+        sli_ml_profiler_op_relu(op);
     } else if (builtin_code == tflite::BuiltinOperator_QUANTIZE) {
-        calculate_quantize(op);
+        sli_ml_profiler_op_quantize(op);
     } else if (builtin_code == tflite::BuiltinOperator_DEQUANTIZE) {
-        calculate_dequantize(op);
+        sli_ml_profiler_op_dequant(op);
     } else if (builtin_code == tflite::BuiltinOperator_PAD) {
-        calculate_pad(op);
+        sli_ml_profiler_op_pad(op);
     } else if (builtin_code == tflite::BuiltinOperator_RESHAPE) {
-        calculate_reshape(op);
+        sli_ml_profiler_op_reshape(op);
     } else if (builtin_code == tflite::BuiltinOperator_MUL) {
-        calculate_multiply(op);
+        sli_ml_profiler_op_mul(op);
     } else if (builtin_code == tflite::BuiltinOperator_SHAPE ||
                builtin_code == tflite::BuiltinOperator_STRIDED_SLICE ||
                builtin_code == tflite::BuiltinOperator_PACK ||

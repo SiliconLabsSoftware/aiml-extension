@@ -85,4 +85,3 @@ struct StreamBufferHeader
 };
 
 } // namespace jlink_stream
-

@@ -245,6 +245,3 @@ void sli_ml_fft_reset(struct sli_ml_fft_state* state){
   memset(state->input, 0, state->fft_size * sizeof(*state->input));
   memset(state->output, 0, (state->fft_size / 2 + 1) * sizeof(*state->output));
 }
-
-
-

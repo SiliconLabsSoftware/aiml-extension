@@ -29,12 +29,6 @@ extern "C" {
 
 #include "mic_helper.hpp"
 
-/* FreeRTOS sl_main defaults this to false, which exits main before app_process_action runs. */
-extern "C" bool sl_main_start_task_should_continue(void)
-{
-  return true;
-}
-
 /*******************************************************************************
  * Initialize application.
  *

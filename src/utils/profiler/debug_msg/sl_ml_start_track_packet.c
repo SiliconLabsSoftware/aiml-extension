@@ -19,8 +19,10 @@
 #include "sl_ml_start_track_packet.h"
 #include "sl_ml_counter_unit_id.h"
 
-/* Returns total packet length in bytes */
-size_t build_start_track_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_start_track_info_t *start_track_info, uint8_t *track_uuids, uint8_t track_id_index) {
+/***************************************************************************//**
+ * @brief Build start-track header with processor/counter id and track UUID bytes.
+ ******************************************************************************/
+size_t sli_ml_profiler_pkt_track_start(uint8_t *buf, size_t buf_len, sl_ml_profiler_start_track_info_t *start_track_info, uint8_t *track_uuids, uint8_t track_id_index) {
     if (buf_len < MIN_BUF_LENGTH_START_TRACK_PKT) {
         return 0; // Buffer too small
     }
@@ -32,7 +34,7 @@ size_t build_start_track_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_sta
     offset = sizeof(pkt->profiler_msg_id);
     /* 2. Copy track UUID */
     for (uint8_t i = 0; i < SL_ML_TRACK_UUID_BYTES; ++i) {
-        pkt->track_uuid[i] = track_uuids[SL_ML_TRACK_UUID_BYTES * track_id_index + i];   
+        pkt->track_uuid[i] = track_uuids[SL_ML_TRACK_UUID_BYTES * track_id_index + i];
     }
     offset += SL_ML_TRACK_UUID_BYTES;
 
@@ -54,14 +56,14 @@ size_t build_start_track_packet(uint8_t *buf, size_t buf_len, sl_ml_profiler_sta
     if (start_track_info->is_counter && start_track_info->has_parent){
         ADD_TLV(SL_ML_TLV_COUNTER_UNIT, &start_track_info->counter_unit, sizeof(start_track_info->counter_unit));
     }
-    
+
     /* 4. Add parent track UUID if present */
     if (start_track_info->has_parent){
         ADD_TLV(SL_ML_TLV_PARENT_TRACK_UUID, &track_uuids[0], SL_ML_TRACK_UUID_BYTES);
     }
-    
+
     #undef ADD_TLV
-    
+
     return offset; /* total payload size */
 }
 #endif //(SL_ML_ENABLE_PROFILER_DEBUG_MSG)

@@ -23,4 +23,3 @@ source:
   - path: src/drivers/jlink_stream/sl_ml_jlink_stream_internal.cc
 ui_hints:
   visibility: never
-

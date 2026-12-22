@@ -491,7 +491,7 @@ sl_status_t sli_mvp_ml_depthwise_conv2d_s8_gen(const sli_mvp_ml_depthwise_conv2d
         if (in_dims.isActive(kDimOutYOffset) && in_dims.isActive(kDimOutX)) {
           int new_size = in_dims.dry_run_flatten_dim_into_another(kDimOutYOffset, kDimOutX);
 
-          // Pre-emptively split into groups if will be required after flattening.
+          // Preemptively split into groups if will be required after flattening.
           if ((unsigned)new_size > SLI_MVP_MAX_VECTOR_COUNT) {
             // Ideal group size is one that is amenable to flattening later.
             auto group_size = div_ceil(filter_height_truncated, stride_height);

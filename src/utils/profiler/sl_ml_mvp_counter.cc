@@ -24,26 +24,38 @@ constexpr int kNumPerfCnt = SL_ML_MVP_NUM_PERF_COUNTERS;
 
 static volatile uint32_t perfcnt[kNumPerfCnt] = { 0 };
 
+#if defined(SLI_ML_MVP_HW_PRESENT)
+#if defined(MVP0)
+#define SLI_ML_MVP_REGS MVP0
+#else
+#define SLI_ML_MVP_REGS MVP
+#endif
+#endif // SLI_ML_MVP_HW_PRESENT
+
 extern "C" {
 
 /***************************************************************************//**
- * @brief SI91X MVP performance counter access (RUN and STALL).
+ * @brief Configure / reset MVP performance counters (RUN and STALL).
  *
- * Configures and reads MVP counters on SI91X:
+ * When `SLI_ML_MVP_HW_PRESENT` is set (`device_has_mvp` in `ml_profiler_utils.slcc`):
  * - Counter0: RUN cycles
  * - Counter1: STALL cycles
+ * On devices without MVP, only software counters are
+ * cleared; there is no hardware register access.
  ******************************************************************************/
 void sli_ml_mvp_perfcnt_reset_all(void)
 {
+#if defined(SLI_ML_MVP_HW_PRESENT)
   // Clear and configure counters to measure RUN and STALL
   // Disable counters while configuring
-  MVP->CFG_CLR = MVP_CFG_PERFCNTEN;
+  SLI_ML_MVP_REGS->CFG_CLR = MVP_CFG_PERFCNTEN;
   // Select PERF0 = RUN, PERF1 = STALL
-  MVP->CFG_CLR = (_MVP_CFG_PERF0CNTSEL_MASK | _MVP_CFG_PERF1CNTSEL_MASK);
-  MVP->CFG_SET = (uint32_t)MVP_CFG_PERF0CNTSEL_RUN;
-  MVP->CFG_SET = (uint32_t)MVP_CFG_PERF1CNTSEL_STALL;
+  SLI_ML_MVP_REGS->CFG_CLR = (_MVP_CFG_PERF0CNTSEL_MASK | _MVP_CFG_PERF1CNTSEL_MASK);
+  SLI_ML_MVP_REGS->CFG_SET = (uint32_t)MVP_CFG_PERF0CNTSEL_RUN;
+  SLI_ML_MVP_REGS->CFG_SET = (uint32_t)MVP_CFG_PERF1CNTSEL_STALL;
   // Enable performance counters
-  MVP->CFG_SET = MVP_CFG_PERFCNTEN;
+  SLI_ML_MVP_REGS->CFG_SET = MVP_CFG_PERFCNTEN;
+#endif // SLI_ML_MVP_HW_PRESENT
   perfcnt[0] = 0;
   perfcnt[1] = 0;
 }
@@ -53,9 +65,11 @@ void sli_ml_mvp_perfcnt_reset_all(void)
  ******************************************************************************/
 void sli_ml_mvp_progcnt_reset(void)
 {
+#if defined(SLI_ML_MVP_HW_PRESENT)
   // Reset sequence: briefly disable and re-enable perf counters
-  MVP->CFG_CLR = MVP_CFG_PERFCNTEN;
-  MVP->CFG_SET = MVP_CFG_PERFCNTEN;
+  SLI_ML_MVP_REGS->CFG_CLR = MVP_CFG_PERFCNTEN;
+  SLI_ML_MVP_REGS->CFG_SET = MVP_CFG_PERFCNTEN;
+#endif // SLI_ML_MVP_HW_PRESENT
 }
 
 /***************************************************************************//**
@@ -76,8 +90,10 @@ uint32_t sli_ml_mvp_perfcnt_get(int counter_id)
 
 } // extern "C"
 
-
 namespace npu_toolkit {
+/***************************************************************************//**
+ * @brief Add @p amount to software MVP counter @p id (called from accelerated kernels).
+ ******************************************************************************/
 void sli_mvp_perfcnt_increment(unsigned int id, unsigned long amount)
 {
   if (id < static_cast<unsigned int>(kNumPerfCnt)) {
@@ -86,8 +102,10 @@ void sli_mvp_perfcnt_increment(unsigned int id, unsigned long amount)
 }
 } // namespace npu_toolkit
 
+/***************************************************************************//**
+ * @brief C++ overload that forwards to the MVP perf-counter increment helper.
+ ******************************************************************************/
 void sli_mvp_perfcnt_increment(unsigned id, uint32_t amount)
 {
   npu_toolkit::sli_mvp_perfcnt_increment(id, static_cast<unsigned long>(amount));
 }
-

@@ -681,6 +681,3 @@ static const reg_addr_value_t ov2640_uxga[] =
 
     {REG_ADDR_ACTION, REG_ACTION_TERMINATE},
 };
-
-
-

@@ -38,30 +38,30 @@ int WindowPopulateState(const struct WindowConfig* config,
 
   state->coefficients = malloc(state->size * sizeof(*state->coefficients));
   if (state->coefficients == NULL) {
-    printf("Failed to allocate window coefficients\n");
+    fprintf(stderr, "Failed to allocate window coefficients\n");
     return 0;
   }
 
   // Populate the window values.
-  const float arg = M_PI * 2.0 / ((float)state->size);
-  int i;
-  for (i = 0; i < (int)state->size; ++i) {
-    float float_value = 0.5 - (0.5 * cosf(arg * (i + 0.5)));
+  const float arg = (float)M_PI * 2.0f / ((float)state->size);
+  size_t i;
+  for (i = 0; i < state->size; ++i) {
+    float float_value = 0.5f - (0.5f * cosf(arg * (i + 0.5f)));
     // Scale it to fixed point and round it.
     state->coefficients[i] =
-        floor(float_value * (1 << kFrontendWindowBits) + 0.5);
+        floorf(float_value * (1 << kFrontendWindowBits) + 0.5f);
   }
 
   state->input_used = 0;
   state->input = malloc(state->size * sizeof(*state->input));
   if (state->input == NULL) {
-    printf("Failed to allocate window input\n");
+    fprintf(stderr, "Failed to allocate window input\n");
     return 0;
   }
 
   state->output = malloc(state->size * sizeof(*state->output));
   if (state->output == NULL) {
-    printf("Failed to allocate window output\n");
+    fprintf(stderr, "Failed to allocate window output\n");
     return 0;
   }
 

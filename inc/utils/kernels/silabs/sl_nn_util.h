@@ -49,7 +49,7 @@ typedef struct {
 
 /**
  * @brief
- *   Calculate the offset of a given element in a NHWC formated array.
+ *   Calculate the offset of a given element in a NHWC formatted array.
  *
  * @note
  *   NHWC: N = batch, H = height, W = width, C = channel.

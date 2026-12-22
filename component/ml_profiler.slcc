@@ -7,7 +7,7 @@ category: Machine Learning|Profiling
 quality: production
 documentation:
   docset: machine-learning
-  document: aiml-reference-guide
+  document: aiml-reference-guide/ml-profiler
 metadata:
   sbom:
     license: MSLA
@@ -16,21 +16,44 @@ provides:
 requires:
   - name: ml_profiler_implementation
   - name: toolchain_gcc
-    condition: [toolchain_gcc, device_efx]
+    condition:
+      - toolchain_gcc
+      - device_efx
   - name: toolchain_iar
-    condition: [toolchain_iar, device_efx]
+    condition:
+      - toolchain_iar
+      - device_efx
   - name: toolchain_llvm
-    condition: [toolchain_llvm, device_efx]
+    condition:
+      - toolchain_llvm
+      - device_efx
   - name: cpp_support
   - name: iostream_debug
-    condition: [device_efx]
+    condition:
+      - device_efx
   - name: iostream_debug_si91x
-    condition: [device_si91x]
+    condition:
+      - device_si91x
   - name: iostream_uart
-    condition: [device_efx]
+    condition:
+      - device_efx
+  - name: iostream_si91x
+    condition:
+      - device_si91x
+  - name: iostream_retarget_stdio
+    condition:
+      - device_si91x
 recommends:
-  - id: ml_silabs_profiler
-    condition: [device_has_mvp]
+  - id: ml_profiler_platform_series3
+    condition:
+      - device_series_3
+  - id: ml_profiler_platform_series2
+    condition:
+      - device_series_2
+      - device_efx
+  - id: ml_profiler_platform_si91x
+    condition:
+      - device_si91x
 config_file:
   - path: config/utils/profiler/sl_ml_profiler_config.h
 template_contribution:
@@ -41,6 +64,10 @@ template_contribution:
       handler: sl_ml_profiler_init
   - name: component_catalog
     value: ml_profiler
+  - name: iostream_uart_instances_si91x
+    value: vcom
+    condition:
+      - device_si91x
 include:
   - path: inc/utils/profiler
     file_list:
@@ -50,8 +77,8 @@ source:
 toolchain_settings:
   - option: gcc_compiler_option
     value: "-mfp16-format=ieee"
-    condition: [device_has_mvp]
+    condition:
+      - device_has_mvp
 define:
   - name: CIRCULAR_QUEUE_LEN_MAX
     value: 1
-

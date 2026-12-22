@@ -13,7 +13,7 @@ category: Machine Learning|TensorFlow|Kernels
 quality: production
 documentation:
   docset: machine-learning
-  document: aiml-reference-guide
+  document: aiml-fundamentals
 metadata:
   sbom:
     reference: tflite-micro
@@ -22,17 +22,57 @@ provides:
   - name: tensorflow_kernel_implementation
     allow_multiple: true
 requires:
-  - name: tensorflow_lite_micro_model
-root_path: compiled_model/kernels/sw_ref
+  - name: tensorflow_lite_micro
+root_path: third_party/tflite-micro
 include:
   - path: .
-    file_list:
-      - path: tflite_micro_sw_ref_accelerator.hpp
-        unless:
-        - tensorflow_lite_micro_accelerated_kernels
-        - tensorflow_lite_micro_optimized_kernels
 source:
-  - path: tflite_micro_sw_ref_accelerator.cc
+  - path: tensorflow/lite/micro/kernels/add.cc
     unless:
-    - tensorflow_lite_micro_accelerated_kernels
-    - tensorflow_lite_micro_optimized_kernels
+      - tensorflow_kernel_optimized_add
+      - tensorflow_kernel_accelerated_add
+  - path: tensorflow/lite/micro/kernels/batch_matmul.cc
+    unless:
+      - tensorflow_kernel_optimized_batch_matmul
+  - path: tensorflow/lite/micro/kernels/conv.cc
+    unless:
+      - tensorflow_kernel_optimized_conv
+      - tensorflow_kernel_accelerated_conv
+  - path: tensorflow/lite/micro/kernels/depthwise_conv.cc
+    unless:
+      - tensorflow_kernel_optimized_depthwise_conv
+      - tensorflow_kernel_accelerated_depthwise_conv
+  - path: tensorflow/lite/micro/kernels/fully_connected.cc
+    unless:
+      - tensorflow_kernel_optimized_fully_connected
+      - tensorflow_kernel_accelerated_fully_connected
+  - path: tensorflow/lite/micro/kernels/maximum_minimum.cc
+    unless:
+      - tensorflow_kernel_optimized_maximum_minimum
+  - path: tensorflow/lite/micro/kernels/mul.cc
+    unless:
+      - tensorflow_kernel_optimized_mul
+      - tensorflow_kernel_accelerated_mul
+  - path: tensorflow/lite/micro/kernels/pad.cc
+    unless:
+      - tensorflow_kernel_optimized_pad
+  - path: tensorflow/lite/micro/kernels/pooling.cc
+    unless:
+      - tensorflow_kernel_optimized_pooling
+      - tensorflow_kernel_accelerated_pooling
+  - path: tensorflow/lite/micro/kernels/softmax.cc
+    unless:
+      - tensorflow_kernel_optimized_softmax
+  - path: tensorflow/lite/micro/kernels/svdf.cc
+    unless:
+      - tensorflow_kernel_optimized_svdf
+  - path: tensorflow/lite/micro/kernels/transpose.cc
+    unless:
+      - tensorflow_kernel_optimized_transpose
+  - path: tensorflow/lite/micro/kernels/transpose_conv.cc
+    unless:
+      - tensorflow_kernel_optimized_transpose_conv
+      - tensorflow_kernel_accelerated_transpose_conv
+  - path: tensorflow/lite/micro/kernels/unidirectional_sequence_lstm.cc
+    unless:
+      - tensorflow_kernel_optimized_unidirectional_sequence_lstm

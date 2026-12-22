@@ -1,6 +1,6 @@
 /***************************************************************************//**
  * @file
- * @brief SL_ML_FFT 
+ * @brief SL_ML_FFT
  *******************************************************************************
  * # License
  * <b>Copyright 2021 Silicon Laboratories Inc. www.silabs.com</b>
@@ -55,21 +55,21 @@ struct sli_ml_fft_state {
   int16_t* input;                   ///< Pointer to the input buffer
   struct complex_int16_t* output;   ///< Pointer to the output buffer
   size_t input_size;                ///< Size of input buffer
-  size_t fft_size;                  ///< Size of FFT 
+  size_t fft_size;                  ///< Size of FFT
 };
 
-#else 
+#else
 #include "third_party/tflite-micro/tensorflow/lite/experimental/microfrontend/lib/fft.h"
 #define sli_ml_fft_state FftState
 #endif
 
 /**************************************************************************//**
- * Compute real FFT 
+ * Compute real FFT
  *
  * @param state The FFT state
  * @param input Pointer to the input buffer, not modified
- * @param input_scale_shift Number of bits to upscale the values of the input 
- *  buffer prior to calculating the FFT. 
+ * @param input_scale_shift Number of bits to upscale the values of the input
+ *  buffer prior to calculating the FFT.
  *
  * @note Uses ARM RFFT to compute the real FFT
  *****************************************************************************/
@@ -82,8 +82,8 @@ void sli_ml_fft_compute(struct sli_ml_fft_state* state, const int16_t* input,
  * @param state The FFT state
  * @param input_size Size of the input buffer
  *
- * @note The buffer input size does not need to be equal to the FFT size, but 
- * it can not be larger. 
+ * @note The buffer input size does not need to be equal to the FFT size, but
+ * it can not be larger.
  *****************************************************************************/
 sl_status_t sli_ml_fft_init(struct sli_ml_fft_state* state, size_t input_size);
 void sli_ml_fft_deinit(struct sli_ml_fft_state* state);
